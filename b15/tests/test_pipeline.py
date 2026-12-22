@@ -5,6 +5,7 @@ from src.evaluate import ranking_metrics
 from src.model import Pipeline
 from src.rank import mmr, recommend
 from src.retrieval import Dense
+from src.data import load_esci
 from tools.extract_examples import select_examples
 
 
@@ -69,3 +70,22 @@ def test_example_export_keeps_all_esci_labels_and_marks_two_hard_cases():
     assert len(examples) == 5
     assert {x["esci_label"] for x in examples} == {"E", "S", "C", "I"}
     assert sum(x["difficulte"] != "standard" for x in examples) == 2
+
+
+def test_esci_loader_filters_products_in_batches(tmp_path):
+    examples = pd.DataFrame([
+        {"query": "usb drive", "query_id": 1, "product_id": "a", "product_locale": "us",
+         "esci_label": "E", "small_version": 1, "split": "train"},
+        {"query": "usb drive", "query_id": 2, "product_id": "b", "product_locale": "us",
+         "esci_label": "S", "small_version": 1, "split": "test"},
+    ])
+    products = pd.DataFrame([
+        {"product_id": "a", "product_title": "USB drive A", "product_description": "", "product_locale": "us"},
+        {"product_id": "b", "product_title": "USB drive B", "product_description": "", "product_locale": "us"},
+        {"product_id": "unused", "product_title": "Other", "product_description": "", "product_locale": "us"},
+    ])
+    examples.to_parquet(tmp_path / "shopping_queries_dataset_examples.parquet")
+    products.to_parquet(tmp_path / "shopping_queries_dataset_products.parquet")
+    loaded = load_esci(tmp_path, n_train=1, n_test=1)
+    assert set(loaded.product_id) == {"a", "b"}
+    assert loaded.product_title.notna().all()

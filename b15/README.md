@@ -37,3 +37,8 @@ Graine : 42. Sorties dans `results/`. Le mode démo utilise des données fabriqu
 - Binôme : compatibilité annotée, vérification des cas réels, rapport et présentation
 
 Livrables présents : notebook `notebooks/exploration_b15.ipynb`, rapport PDF `docs/rapport_b15.pdf` et présentation `docs/presentation_b15.pptx`.
+
+Pour regénérer le PDF et les slides :
+
+    python -m pip install -r requirements-docs.txt
+    python tools/make_deliverables.py

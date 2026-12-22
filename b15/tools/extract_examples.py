@@ -23,7 +23,9 @@ def select_examples(df):
             pool = pool[~pool.product_id.isin(used)]
         if pool.empty:
             raise ValueError(f"Pas assez d'exemples ESCI pour le label {label}.")
-        row = pool.sort_values("overlap", ascending=False).iloc[0]
+        row = pool.sort_values(
+            ["overlap", "product_id"], ascending=[False, True], kind="stable"
+        ).iloc[0]
         difficulty = "difficile : complément lexicalement proche" if label == "C" else (
             "difficile : non-pertinent lexicalement proche" if label == "I" else "standard")
         chosen.append({

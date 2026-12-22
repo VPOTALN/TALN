@@ -1,6 +1,7 @@
 """Chargement ESCI et séparation train / validation / test (par requête)."""
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 
 def load_esci(data_dir, locale="us", n_train=3000, n_test=800, seed=42):
     ex = pd.read_parquet(f"{data_dir}/shopping_queries_dataset_examples.parquet")
@@ -11,13 +12,19 @@ def load_esci(data_dir, locale="us", n_train=3000, n_test=800, seed=42):
         ids = np.sort(ex[ex.split == split].query_id.unique())
         keep += list(rng.choice(ids, min(n, len(ids)), replace=False))
     ex = ex[ex.query_id.isin(keep)]
-    # Read only fields consumed by this pipeline to limit memory use on the
-    # 1+ GB source Parquet file.
-    pr = pd.read_parquet(
-        f"{data_dir}/shopping_queries_dataset_products.parquet",
-        columns=["product_id", "product_title", "product_description", "product_locale"],
-    )
-    pr = pr[(pr.product_locale == locale) & pr.product_id.isin(ex.product_id)]
+    # Stream only consumed columns and retain only sampled product IDs. The
+    # source product Parquet is >1 GB; loading it whole can exhaust student RAM.
+    wanted = set(ex.product_id)
+    product_path = f"{data_dir}/shopping_queries_dataset_products.parquet"
+    parts = []
+    parquet = pq.ParquetFile(product_path)
+    columns = ["product_id", "product_title", "product_description", "product_locale"]
+    for batch in parquet.iter_batches(batch_size=65536, columns=columns):
+        part = batch.to_pandas()
+        part = part[(part.product_locale == locale) & part.product_id.isin(wanted)]
+        if not part.empty:
+            parts.append(part)
+    pr = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=columns)
     return ex.merge(pr, on=["product_id", "product_locale"], how="left")
 
 def load_demo(path="demo_data.csv"):
