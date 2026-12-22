@@ -11,7 +11,12 @@ def load_esci(data_dir, locale="us", n_train=3000, n_test=800, seed=42):
         ids = np.sort(ex[ex.split == split].query_id.unique())
         keep += list(rng.choice(ids, min(n, len(ids)), replace=False))
     ex = ex[ex.query_id.isin(keep)]
-    pr = pd.read_parquet(f"{data_dir}/shopping_queries_dataset_products.parquet")
+    # Read only fields consumed by this pipeline to limit memory use on the
+    # 1+ GB source Parquet file.
+    pr = pd.read_parquet(
+        f"{data_dir}/shopping_queries_dataset_products.parquet",
+        columns=["product_id", "product_title", "product_description", "product_locale"],
+    )
     pr = pr[(pr.product_locale == locale) & pr.product_id.isin(ex.product_id)]
     return ex.merge(pr, on=["product_id", "product_locale"], how="left")
 

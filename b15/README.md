@@ -12,8 +12,11 @@ Pour le vrai corpus, installer Git LFS puis, depuis le dossier `b15/` :
     git clone https://github.com/amazon-science/esci-data.git
     git -C esci-data lfs pull
     python run.py --data esci-data/shopping_queries_dataset --backend lsa
+    python tools/extract_examples.py --data esci-data/shopping_queries_dataset
 
 Vérifier que les fichiers Parquet ont une taille réelle et ne sont pas des pointeurs de quelques octets. Les données ne sont pas redistribuées ici. La fiche source comporte une licence Apache-2.0 et un NOTICE ; respecter leurs conditions.
+
+`tools/extract_examples.py` exporte cinq paires du sous-ensemble échantillonné vers `docs/exemples_esci.csv`, en conservant les `query_id`. Les exemples C et I ayant le plus fort recouvrement lexical sont marqués comme cas difficiles ; vérifier leurs titres manuellement avant interprétation.
 
 ## Test rapide (données fabriquées)
     python make_demo_data.py

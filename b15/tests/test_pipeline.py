@@ -5,6 +5,7 @@ from src.evaluate import ranking_metrics
 from src.model import Pipeline
 from src.rank import mmr, recommend
 from src.retrieval import Dense
+from tools.extract_examples import select_examples
 
 
 def test_dense_lsa_rejects_too_small_corpus():
@@ -52,3 +53,19 @@ def test_metrics_include_coverage_and_false_complement_rate():
     assert metrics["P@2"] == .5
     assert metrics["taux_C"] == .5
     assert metrics["couverture"] == 1.
+
+
+def test_example_export_keeps_all_esci_labels_and_marks_two_hard_cases():
+    frame = pd.DataFrame([
+        {"query_id": i, "product_id": str(i), "query": "wireless mouse", "product_title": title,
+         "esci_label": label}
+        for i, (label, title) in enumerate([
+            ("E", "wireless mouse"), ("S", "wireless mouse other brand"),
+            ("C", "wireless mouse case"), ("I", "wireless mouse unrelated item"),
+            ("S", "wireless mouse model two"),
+        ])
+    ])
+    examples = select_examples(frame)
+    assert len(examples) == 5
+    assert {x["esci_label"] for x in examples} == {"E", "S", "C", "I"}
+    assert sum(x["difficulte"] != "standard" for x in examples) == 2
