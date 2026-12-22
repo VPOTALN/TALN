@@ -1,2 +1,22 @@
-# TALN
-Projet TALN
+# TALN — Groupe 2 — B15
+
+Projet de sélection de produits substituables à partir du jeu Amazon ESCI.
+
+## Livrables
+
+- Code, tests, notebook et documentation : [`b15/`](b15/README.md)
+- Rapport PDF : [`b15/docs/rapport_b15.pdf`](b15/docs/rapport_b15.pdf)
+- Présentation : [`b15/docs/presentation_b15.pptx`](b15/docs/presentation_b15.pptx)
+
+## Démarrage rapide
+
+```powershell
+cd b15
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pytest -q
+python run.py --demo --backend lsa
+```
+
+Le mode démo utilise des données fabriquées, uniquement pour tester l'exécution. Il ne constitue pas une évaluation sur ESCI. Pour le corpus réel, consulter les instructions et conditions du dépôt [amazon-science/esci-data](https://github.com/amazon-science/esci-data) ; les fichiers de données ne sont pas redistribués ici.

@@ -1,0 +1,71 @@
+query_id,query,product_title,product_description,esci_label,split
+0,64gb usb drive,Acme 64gb usb drive usb flash drive,Acme 64gb usb drive usb flash drive. Demo description.,E,train
+0,64gb usb drive,Zenit 64gb usb flash drive,Zenit 64gb usb flash drive. Demo description.,S,train
+0,64gb usb drive,Nova usb flash drive 64gb black,Nova usb flash drive 64gb black. Demo description.,S,train
+0,64gb usb drive,Carry case for 64gb usb drive,Carry case for 64gb usb drive. Demo description.,C,train
+0,64gb usb drive,Replacement cable for 64gb usb drive,Replacement cable for 64gb usb drive. Demo description.,C,train
+0,64gb usb drive,Poster about 64gb usb drive,Poster about 64gb usb drive. Demo description.,I,train
+0,64gb usb drive,16gb 64gb usb drive themed sticker,16gb 64gb usb drive themed sticker. Demo description.,I,train
+1,wireless mouse,Acme wireless mouse wireless mouse,Acme wireless mouse wireless mouse. Demo description.,E,train
+1,wireless mouse,Zenit wireless mouse,Zenit  wireless mouse. Demo description.,S,train
+1,wireless mouse,Nova wireless mouse black,Nova wireless mouse  black. Demo description.,S,train
+1,wireless mouse,Carry case for wireless mouse,Carry case for wireless mouse. Demo description.,C,train
+1,wireless mouse,Replacement cable for wireless mouse,Replacement cable for wireless mouse. Demo description.,C,train
+1,wireless mouse,Poster about wireless mouse,Poster about wireless mouse. Demo description.,I,train
+1,wireless mouse,kids wireless mouse themed sticker,kids wireless mouse themed sticker. Demo description.,I,train
+2,running shoes,Acme running shoes running shoes,Acme running shoes running shoes. Demo description.,E,train
+2,running shoes,Zenit running shoes,Zenit  running shoes. Demo description.,S,train
+2,running shoes,Nova running shoes black,Nova running shoes  black. Demo description.,S,train
+2,running shoes,Carry case for running shoes,Carry case for running shoes. Demo description.,C,train
+2,running shoes,Replacement cable for running shoes,Replacement cable for running shoes. Demo description.,C,train
+2,running shoes,Poster about running shoes,Poster about running shoes. Demo description.,I,train
+2,running shoes,kids running shoes themed sticker,kids running shoes themed sticker. Demo description.,I,train
+3,water bottle,Acme water bottle water bottle,Acme water bottle water bottle. Demo description.,E,train
+3,water bottle,Zenit 32oz water bottle,Zenit 32oz water bottle. Demo description.,S,train
+3,water bottle,Nova water bottle 32oz black,Nova water bottle 32oz black. Demo description.,S,train
+3,water bottle,Carry case for water bottle,Carry case for water bottle. Demo description.,C,train
+3,water bottle,Replacement cable for water bottle,Replacement cable for water bottle. Demo description.,C,train
+3,water bottle,Poster about water bottle,Poster about water bottle. Demo description.,I,train
+3,water bottle,kids water bottle themed sticker,kids water bottle themed sticker. Demo description.,I,train
+4,desk lamp,Acme desk lamp desk lamp,Acme desk lamp desk lamp. Demo description.,E,train
+4,desk lamp,Zenit desk lamp,Zenit  desk lamp. Demo description.,S,train
+4,desk lamp,Nova desk lamp black,Nova desk lamp  black. Demo description.,S,train
+4,desk lamp,Carry case for desk lamp,Carry case for desk lamp. Demo description.,C,train
+4,desk lamp,Replacement cable for desk lamp,Replacement cable for desk lamp. Demo description.,C,train
+4,desk lamp,Poster about desk lamp,Poster about desk lamp. Demo description.,I,train
+4,desk lamp,kids desk lamp themed sticker,kids desk lamp themed sticker. Demo description.,I,train
+5,coffee maker,Acme coffee maker coffee maker,Acme coffee maker coffee maker. Demo description.,E,train
+5,coffee maker,Zenit coffee maker,Zenit  coffee maker. Demo description.,S,train
+5,coffee maker,Nova coffee maker black,Nova coffee maker  black. Demo description.,S,train
+5,coffee maker,Carry case for coffee maker,Carry case for coffee maker. Demo description.,C,train
+5,coffee maker,Replacement cable for coffee maker,Replacement cable for coffee maker. Demo description.,C,train
+5,coffee maker,Poster about coffee maker,Poster about coffee maker. Demo description.,I,train
+5,coffee maker,kids coffee maker themed sticker,kids coffee maker themed sticker. Demo description.,I,train
+6,yoga mat,Acme yoga mat yoga mat,Acme yoga mat yoga mat. Demo description.,E,train
+6,yoga mat,Zenit yoga mat,Zenit  yoga mat. Demo description.,S,train
+6,yoga mat,Nova yoga mat black,Nova yoga mat  black. Demo description.,S,train
+6,yoga mat,Carry case for yoga mat,Carry case for yoga mat. Demo description.,C,train
+6,yoga mat,Replacement cable for yoga mat,Replacement cable for yoga mat. Demo description.,C,train
+6,yoga mat,Poster about yoga mat,Poster about yoga mat. Demo description.,I,train
+6,yoga mat,kids yoga mat themed sticker,kids yoga mat themed sticker. Demo description.,I,train
+7,laptop stand,Acme laptop stand laptop stand,Acme laptop stand laptop stand. Demo description.,E,train
+7,laptop stand,Zenit laptop stand,Zenit  laptop stand. Demo description.,S,train
+7,laptop stand,Nova laptop stand black,Nova laptop stand  black. Demo description.,S,train
+7,laptop stand,Carry case for laptop stand,Carry case for laptop stand. Demo description.,C,train
+7,laptop stand,Replacement cable for laptop stand,Replacement cable for laptop stand. Demo description.,C,train
+7,laptop stand,Poster about laptop stand,Poster about laptop stand. Demo description.,I,train
+7,laptop stand,kids laptop stand themed sticker,kids laptop stand themed sticker. Demo description.,I,train
+8,bluetooth speaker,Acme bluetooth speaker bluetooth speaker,Acme bluetooth speaker bluetooth speaker. Demo description.,E,test
+8,bluetooth speaker,Zenit bluetooth speaker,Zenit  bluetooth speaker. Demo description.,S,test
+8,bluetooth speaker,Nova bluetooth speaker black,Nova bluetooth speaker  black. Demo description.,S,test
+8,bluetooth speaker,Carry case for bluetooth speaker,Carry case for bluetooth speaker. Demo description.,C,test
+8,bluetooth speaker,Replacement cable for bluetooth speaker,Replacement cable for bluetooth speaker. Demo description.,C,test
+8,bluetooth speaker,Poster about bluetooth speaker,Poster about bluetooth speaker. Demo description.,I,test
+8,bluetooth speaker,kids bluetooth speaker themed sticker,kids bluetooth speaker themed sticker. Demo description.,I,test
+9,iphone 13,Acme iphone 13 smartphone,Acme iphone 13 smartphone. Demo description.,E,test
+9,iphone 13,Zenit smartphone,Zenit  smartphone. Demo description.,S,test
+9,iphone 13,Nova smartphone black,Nova smartphone  black. Demo description.,S,test
+9,iphone 13,Carry case for iphone 13,Carry case for iphone 13. Demo description.,C,test
+9,iphone 13,Replacement cable for iphone 13,Replacement cable for iphone 13. Demo description.,C,test
+9,iphone 13,Poster about iphone 13,Poster about iphone 13. Demo description.,I,test
+9,iphone 13,kids iphone 13 themed sticker,kids iphone 13 themed sticker. Demo description.,I,test
