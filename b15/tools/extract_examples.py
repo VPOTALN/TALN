@@ -1,7 +1,9 @@
 """Export five real ESCI pairs, including lexically misleading C/I cases."""
 import argparse
 from pathlib import Path
+import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.data import load_esci
 from src.preprocess import tokenize
 
