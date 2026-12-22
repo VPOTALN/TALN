@@ -25,7 +25,7 @@ story = [Paragraph("B15 — Sélection de produits substituables", styles["Cover
          Paragraph("Groupe 2 · Rapport de projet · 23 décembre 2026", styles["Heading2"]),
          Spacer(1, 8*mm), Paragraph("Résumé", styles["Heading1"]),
          Paragraph("Le projet étudie la proposition de produits de remplacement lorsqu'aucun résultat exact n'est disponible. Le système distingue les relations Exact (E), Substitute (S), Complement (C) et Irrelevant (I), puis classe les substituts sans confondre accessoire et remplacement.", styles["BodyText"]),
-         Paragraph("Statut des résultats : le parcours logiciel a été vérifié avec les tests unitaires et un jeu de démonstration fabriqué. Les chiffres présentés ci-dessous sont uniquement des résultats de cette démo ; aucune performance sur Amazon ESCI réel n'est revendiquée.", styles["BodyText"]),
+         Paragraph("Statut des résultats : le code a été vérifié par les tests unitaires ; cinq exemples ESCI réels ont été inspectés ; les métriques de validation ESCI et celles de la démo synthétique sont rapportées séparément. Aucune performance de la démo n'est présentée comme un résultat du corpus.", styles["BodyText"]),
          Paragraph("1. Besoin et périmètre", styles["Heading1"]),
          Paragraph("Besoin testable : pour une requête produit, retourner au plus k candidats substituables compatibles, séparer explicitement les compléments et signaler les incompatibilités détectées. Les candidats de l'évaluation sont les produits annotés dans ESCI ; le corpus ne fournit ni stock ni disponibilité réelle.", styles["BodyText"]),
          Paragraph("Un substitut répond au même usage principal et peut être utilisé à la place. Un complément s'utilise avec l'objet demandé. Un candidat lexicalement proche peut être incompatible par sa capacité, sa taille, son modèle, son connecteur, sa tension ou une contrainte négative de la requête.", styles["BodyText"]),
@@ -60,12 +60,46 @@ story += [
          Paragraph("3. Prétraitement et pipeline", styles["Heading1"]),
          Paragraph("Le nettoyage décode les entités HTML, retire les balises, applique Unicode NFKC et minuscules, remplace les symboles et compacte les espaces. Deux variantes sont comparées : titre seul ; titre concaténé à une description tronquée à 1 000 caractères. Le pipeline de projet combine BM25, similarité dense (Sentence Transformers, ou LSA pour une démo locale), recouvrement lexical, classification logistique E/S/C/I, règles de compatibilité, filtrage des catégories et MMR.", styles["BodyText"]),
          Paragraph("Exemple synthétique avant/après : <b>&lt;b&gt;SanDisk&lt;/b&gt; Ultra 64GB ⭐ USB</b> devient <b>sandisk ultra 64gb usb</b>. Le nettoyage ne retire pas les nombres et unités, car ils peuvent exprimer une compatibilité critique.", styles["BodyText"]),
-         Paragraph("4. Vérification logicielle et démo", styles["Heading1"]),
-         Paragraph("Environnement de vérification : Python 3.12.10 ; commande <font name='Courier'>python -m pytest -q</font> ; résultat : 10 tests réussis. Commande de démo : <font name='Courier'>python run.py --demo --backend lsa</font>.", styles["BodyText"]),
-         Paragraph("Sur les 7 paires de validation synthétiques, pour titre seul et titre+description : BM25 P@3=0,333, R@3=0,5, taux C=0, taux I=0,333 ; dense LSA P@3=0,667, R@3=1, taux C=0, taux I=0. Le classifieur/reranker a couverture 0 et P@3=0 sur cet échantillon minuscule : il n'a proposé aucun substitut. Cette observation montre pourquoi la couverture est publiée avec précision/rappel. Ces nombres ne sont ni stables ni généralisables et ne doivent pas être présentés comme résultats ESCI.", styles["BodyText"]),
-         Paragraph("5. Limites, risques et suite", styles["Heading1"]),
-         Paragraph("Le corpus de démo est fabriqué ; il ne mesure pas la généralisation. Les règles par mots-clés sont fragiles, les descriptions peuvent manquer, les produits non jugés ne sont pas candidats, et la similarité dense peut rapprocher un accessoire du produit. Le score p_S du classifieur ne garantit pas la compatibilité physique. Il faut annoter et auditer les cas sensibles, puis conserver une politique de refus en cas d'attribut critique inconnu.", styles["BodyText"]),
-          Paragraph("Étapes requises pour résultats finaux : figer la séparation par query_id ; exécuter la validation pour choisir variante/k/lambda ; lancer une fois le test officiel ; comparer mêmes requêtes et candidats pour BM25, dense et classifieur ; remplir le tableau de résultats et analyser les faux compléments. Les commandes sont dans b15/README.md.", styles["BodyText"]),
+          Paragraph("4. Résultats ESCI sur validation", styles["Heading1"]),
+          Paragraph("Les 11 847 paires de validation appartiennent à 600 query_id distincts des partitions train et test. Le protocole compare les systèmes sur les mêmes groupes et les mêmes candidats.", styles["BodyText"])]
+
+with (DOCS / "esci_validation.csv").open(encoding="utf-8", newline="") as stream:
+    validation = list(csv.DictReader(stream))
+validation_table = [["Variante", "Système", "P@3", "R@3", "Couverture", "taux C", "taux I"]]
+for row in validation:
+    validation_table.append([row["variante"], row["systeme"], row["P@3"], row["R@3"],
+                             row["couverture"], row["taux_C"], row["taux_I"]])
+story.append(Table(validation_table, colWidths=[24*mm, 25*mm, 18*mm, 18*mm, 26*mm, 23*mm, 23*mm], repeatRows=1,
+                   style=TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#17365D")),
+                                     ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                                     ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                                     ("FONTSIZE", (0, 0), (-1, -1), 8),
+                                     ("GRID", (0, 0), (-1, -1), .3, colors.grey),
+                                     ("ALIGN", (2, 1), (-1, -1), "CENTER"),
+                                     ("VALIGN", (0, 0), (-1, -1), "MIDDLE")])))
+story += [
+          Paragraph("Dense LSA + title_desc obtient le meilleur P@3 (0,331) et R@3 (0,180). Macro-F1 du classifieur de paires : 0,32 avec title_desc et 0,31 avec title. Pour S, precision=0,45, recall=0,21 et F1=0,29 (4 129 paires) ; pour C, precision=0,09 et recall=0,42. Les détails et la matrice de confusion sont dans docs/esci_pair_classification.csv et docs/esci_pair_confusion_title_desc.csv. Le système binôme title_desc couvre 51,7 % des emplacements top-3 ; ses taux C et I sont respectivement 0,044 et 0,175. Il réduit légèrement les compléments à tort face au dense title_desc (0,048), mais perd du rappel et ne réduit pas le taux I : il s'agit d'un compromis, pas d'une amélioration générale.", styles["BodyText"]),
+          Paragraph("La démo synthétique de 7 paires donne des métriques très instables (Dense LSA P@3=0,667 / R@3=1,0 ; classifieur couverture 0). Elle sert uniquement aux tests logiciels et n'est pas mélangée à l'évaluation ESCI.", styles["BodyText"]),
+          Paragraph("5. Test officiel (une seule exécution)", styles["Heading1"]),
+          Paragraph("La variante title_desc, sélectionnée avant inspection du test, a été évaluée sur les 16 442 paires de 800 query_id officiels.", styles["BodyText"])]
+
+with (DOCS / "esci_test.csv").open(encoding="utf-8", newline="") as stream:
+    test_results = list(csv.DictReader(stream))
+test_table = [["Système", "P@3", "R@3", "Couverture", "taux C", "taux I"]]
+for row in test_results:
+    test_table.append([row["systeme"], row["P@3"], row["R@3"], row["couverture"], row["taux_C"], row["taux_I"]])
+story.append(Table(test_table, colWidths=[30*mm, 22*mm, 22*mm, 30*mm, 27*mm, 27*mm], repeatRows=1,
+                   style=TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#17365D")),
+                                     ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                                     ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                                     ("FONTSIZE", (0, 0), (-1, -1), 8),
+                                     ("GRID", (0, 0), (-1, -1), .3, colors.grey),
+                                     ("ALIGN", (1, 1), (-1, -1), "CENTER")])))
+story += [
+          Paragraph("Dense LSA title_desc obtient P@3=0,349 et R@3=0,168. Le classifieur filtré a P@3=0,228, R@3=0,098 et couverture=0,512. Son taux C (0,044) est inférieur à BM25 (0,051), mais supérieur au dense (0,037) ; il ne réduit pas non plus le taux I face au dense (0,141 contre 0,135). La classification de paires n'améliore donc pas le classement dense dans cette expérience. Les métriques de classification et la matrice de confusion du test figurent dans docs/esci_test_classification.csv et docs/esci_test_confusion_title_desc.csv.", styles["BodyText"]),
+          Paragraph("6. Limites", styles["Heading1"]),
+          Paragraph("Le corpus de démo est fabriqué ; il ne mesure pas la généralisation. Les règles par mots-clés sont fragiles, les descriptions peuvent manquer, les produits non jugés ne sont pas candidats, et la similarité dense peut rapprocher un accessoire du produit. Le score p_S du classifieur ne garantit pas la compatibilité physique. Il faut annoter et auditer les cas sensibles, puis conserver une politique de refus en cas d'attribut critique inconnu.", styles["BodyText"]),
+          Paragraph("La comparaison valide l'usage d'une validation distincte puis d'un test unique. Les commandes de reproduction sont dans b15/README.md.", styles["BodyText"]),
          Spacer(1, 5*mm), Paragraph("Reproductibilité : graine 42. Code, tests, notebook, rapport et slides sont versionnés dans ce dépôt. Les dépendances de génération des livrables sont dans requirements-docs.txt.", styles["SmallBody"])]
 
 pdf = SimpleDocTemplate(str(DOCS / "rapport_b15.pdf"), pagesize=A4,
@@ -92,6 +126,22 @@ for row in examples:
     hard = " — difficile, lexicalement proche" if row["esci_label"] in {"C", "I"} else ""
     example_bullets.append(f"{row['query']}: {title} [{row['esci_label']}]{hard}")
 slides.insert(3, ("Cinq paires réelles inspectées", example_bullets))
+validation_dense = next(r for r in validation if r["variante"] == "title_desc" and r["systeme"] == "Dense")
+validation_pair = next(r for r in validation if r["variante"] == "title_desc" and r["systeme"] == "Binome")
+slides.insert(-1, ("Validation réelle ESCI (11 847 paires)", [
+    f"Dense LSA title_desc : P@3={validation_dense['P@3']} ; R@3={validation_dense['R@3']}.",
+    f"Compléments/hors-sujet dans top-3 : C={validation_dense['taux_C']} ; I={validation_dense['taux_I']}.",
+    f"Binôme filtré : couverture={validation_pair['couverture']} ; P@3={validation_pair['P@3']} ; R@3={validation_pair['R@3']}.",
+    f"Binôme : C={validation_pair['taux_C']} ; I={validation_pair['taux_I']} — compromis, pas de gain général."
+]))
+test_dense = next(r for r in test_results if r["systeme"] == "Dense")
+test_pair = next(r for r in test_results if r["systeme"] == "Binome")
+slides.insert(-1, ("Test officiel ESCI (16 442 paires)", [
+    f"Dense LSA title_desc : P@3={test_dense['P@3']} ; R@3={test_dense['R@3']}.",
+    f"Taux C/I du dense : {test_dense['taux_C']} / {test_dense['taux_I']}.",
+    f"Binôme filtré : P@3={test_pair['P@3']} ; R@3={test_pair['R@3']} ; couverture={test_pair['couverture']}.",
+    f"Le binôme ne dépasse pas le dense sur les métriques top-3 : C={test_pair['taux_C']} ; I={test_pair['taux_I']}."
+]))
 for title, bullets in slides:
     slide = prs.slides.add_slide(prs.slide_layouts[1])
     slide.shapes.title.text = title

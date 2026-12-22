@@ -1,0 +1,4 @@
+variante,systeme,P@3,R@3,couverture,taux_C,taux_I
+title_desc,BM25,0.26,0.129,1.0,0.051,0.116
+title_desc,Dense,0.349,0.168,1.0,0.037,0.135
+title_desc,Binome,0.228,0.098,0.512,0.044,0.141

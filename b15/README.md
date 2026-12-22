@@ -37,6 +37,7 @@ Graine : 42. Sorties dans `results/`. Le mode démo utilise des données fabriqu
 - Binôme : compatibilité annotée, vérification des cas réels, rapport et présentation
 
 Livrables présents : notebook `notebooks/exploration_b15.ipynb`, rapport PDF `docs/rapport_b15.pdf` et présentation `docs/presentation_b15.pptx`.
+Les cinq exemples réels, les résultats de validation et la matrice de confusion sont dans `docs/` ; les métriques de test sont ajoutées après l'exécution unique décrite plus haut.
 
 Pour regénérer le PDF et les slides :
 
