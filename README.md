@@ -1,6 +1,7 @@
 # TALN — Groupe 2 — B15
 
 Projet de sélection de produits substituables à partir du jeu Amazon ESCI.
+Le dossier `b15/` ci-dessous est la version de référence maintenue ; `B15_projet.zip` est l'archive initiale fournie au groupe.
 
 ## Livrables
 

@@ -6,7 +6,14 @@
     # source .venv/bin/activate              # Linux/macOS
     python -m pip install -r requirements.txt
 
-Pour le vrai corpus, suivre les instructions du dépôt https://github.com/amazon-science/esci-data et installer Git LFS si nécessaire. Les fichiers de données ne sont pas redistribués ici. Vérifier les conditions d'utilisation de la source avant téléchargement ou partage.
+Pour le vrai corpus, installer Git LFS puis, depuis le dossier `b15/` :
+
+    git lfs install
+    git clone https://github.com/amazon-science/esci-data.git
+    git -C esci-data lfs pull
+    python run.py --data esci-data/shopping_queries_dataset --backend lsa
+
+Vérifier que les fichiers Parquet ont une taille réelle et ne sont pas des pointeurs de quelques octets. Les données ne sont pas redistribuées ici. La fiche source comporte une licence Apache-2.0 et un NOTICE ; respecter leurs conditions.
 
 ## Test rapide (données fabriquées)
     python make_demo_data.py
