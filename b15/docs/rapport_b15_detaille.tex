@@ -1,0 +1,667 @@
+% ============================================================================
+% B15 | GROUPE 2 — Sélection de produits substituables
+% Rapport de projet détaillé (version normalisée)
+% Compilation : pdflatex -interaction=nonstopmode rapport_b15_detaille.tex
+%               (deux à trois passes pour les références croisées)
+% ============================================================================
+
+\documentclass[12pt,a4paper,oneside,openany]{report}
+
+% ---------------------------------------------------------------- Préambule
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage{csquotes}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{a4paper, margin=2.5cm, top=2.8cm, bottom=2.8cm, headheight=14pt}
+\usepackage{setspace}
+\setstretch{1.15}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{amssymb}
+\usepackage{etoolbox}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\usepackage{enumitem}
+\setlist[itemize]{topsep=0.35em, itemsep=0.15em, parsep=0pt}
+\setlist[enumerate]{topsep=0.35em, itemsep=0.15em, parsep=0pt}
+\usepackage{xcolor}
+\definecolor{emsibleu}{HTML}{0B3A5B}
+\definecolor{emsigris}{HTML}{4A5562}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{caption}
+\captionsetup{font=small, labelfont={bf,color=emsibleu}, skip=0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{emsigris}\nouppercase{\leftmark}}
+\fancyhead[R]{\small\color{emsigris}B15}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\usepackage{titlesec}
+\titleformat{\chapter}[hang]
+  {\normalfont\huge\bfseries\color{emsibleu}}
+  {\thechapter}{0.8em}{}
+\titlespacing*{\chapter}{0pt}{20pt}{12pt}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{emsibleu}}
+  {\thesection}{0.7em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries}
+  {\thesubsection}{0.6em}{}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks, unicode,
+            pdftitle={B15 — Sélection de produits substituables},
+            pdfauthor={Binôme TALN Groupe 2}]{hyperref}
+\usepackage{url}
+\urlstyle{same}
+
+\newcommand{\codemission}{B15}
+\newcommand{\etal}{et~al.}
+\newcommand{\code}[1]{\texttt{#1}}
+
+% ---------------------------------------------------------------- Document
+\begin{document}
+
+% ============================================================================
+% PAGE DE TITRE
+% ============================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+{\color{emsibleu}\rule{\textwidth}{2pt}}\\[1.2em]
+{\large École Marocaine des Sciences de l'Ingénieur}\\[0.3em]
+{\large Traitement automatique du langage naturel (TALN)}\\[0.3em]
+{\large Groupe 2}\\[0.5em]
+{\color{emsibleu}\rule{\textwidth}{1pt}}
+
+\vspace{2.2cm}
+{\color{emsigris}\large Rapport de projet}\\[0.9em]
+{\Huge\bfseries\color{emsibleu} Sélection de produits substituables}\\[0.9em]
+{\Large Mission \codemission — Projet en binôme}\\[1.2em]
+
+\vspace{2.0cm}
+\begin{tabular}{@{}>{\bfseries}l@{\hspace{1.4em}}l@{}}
+Étudiant A & EL RHAYYATE Taha \\[0.3em]
+Étudiant B & HARISS Anas \\[0.3em]
+Encadrant & [À compléter] \\[0.3em]
+Version & 2.0 — rapport final détaillé \\[0.3em]
+Date & 23 décembre 2026 \\[0.3em]
+Dépôt & \url{https://github.com/VPOTALN/TALN} \\[0.3em]
+Référence & \url{https://github.com/VPOTALN/TALN/tree/main/b15}
+\end{tabular}
+
+\vfill
+\begin{minipage}{0.92\textwidth}
+\centering\small\color{emsigris}
+Statut : rapport final détaillé. Les résultats expérimentaux sont issus du protocole exécuté sur le sous-échantillon Amazon ESCI (anglais, locale US, \texttt{small\_version = 1}). Le corpus complet de produits n'est pas redistribué dans le dépôt ; sa licence et son \code{NOTICE} sont consultés à la source.
+\end{minipage}
+\\[1.2em]
+{\color{emsibleu}\rule{\textwidth}{2pt}}
+\end{center}
+\end{titlepage}
+
+% ============================================================================
+% RÉSUMÉ
+% ============================================================================
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+
+Lorsqu'une requête de recherche de produits ne renvoie aucun résultat exact, l'utilisateur a besoin de produits de remplacement pertinents. Ce projet conçoit et évalue une brique de sélection de produits substituables à partir du jeu Amazon ESCI (Shopping Queries Dataset), qui annote chaque paire requête--produit par une relation \emph{Exact} (E), \emph{Substitute} (S), \emph{Complement} (C) ou \emph{Irrelevant} (I).
+
+L'objectif est de proposer, pour une requête sans résultat exact, au plus trois produits substituables compatibles, tout en excluant explicitement les compléments (accessoires, consommables) et les produits hors sujet. Le système distingue les relations E/S/C/I, classe les substituts par pertinence, et explicite les incompatibilités qu'une forte similarité textuelle ne suffit pas à détecter (capacité, modèle, connecteur, contrainte négative).
+
+Le pipeline combine : (i) un prétraitement reproductible (nettoyage HTML/Unicode, variantes titre seul vs titre + description), (ii) la génération de candidats par recherche lexicale (BM25) et dense (LSA en démonstration, Sentence Transformers prévu), (iii) un classifieur de paires E/S/C/I, (iv) des règles de compatibilité annotées, et (v) un classement diversifié (MMR). L'évaluation porte sur P@k, R@k, la couverture, le taux de compléments proposés à tort et le taux de produits hors sujet.
+
+\medskip
+\textbf{Résultats obtenus (test officiel, 800 requêtes, variante \code{title\_desc}) :} Dense LSA obtient P@3 = 0,349 et R@3 = 0,168. Le classifieur filtré (binôme) couvre 51,2\,\% des emplacements top-3 avec P@3 = 0,228 et R@3 = 0,098 ; il réduit légèrement les compléments à tort (taux C = 0,044 contre 0,051 pour BM25) mais n'améliore pas le taux de hors sujet (0,141 contre 0,135 pour le dense). La comparaison valide l'usage d'une validation distincte puis d'un test unique.
+
+Les données ESCI ne sont pas incluses dans le dépôt ; leur utilisation est soumise aux conditions de la source (licence Apache-2.0 et \code{NOTICE} Amazon).
+
+% ============================================================================
+% TABLE DES MATIÈRES
+% ============================================================================
+\tableofcontents
+\listoffigures
+\listoftables
+
+\clearpage
+
+% ============================================================================
+% CHAPITRE 1 — BESOIN
+% ============================================================================
+\chapter{Besoin et reformulation}
+
+\section{Reformulation du besoin}
+Le besoin métier, reformulé de manière testable, est le suivant :
+
+\begin{quote}
+Pour une requête produit sans résultat exact disponible, retourner au plus trois produits de même usage et compatibles, sans proposer de complément ni de produit hors sujet. La performance se mesure par Precision@3, Recall@3, le taux de compléments proposés à tort et le taux de produits hors sujet. Aucun stock ni prix réel n'est disponible.
+\end{quote}
+
+Cette reformulation sépare nettement trois notions souvent confondues :
+\begin{itemize}
+\item le \emph{substitut}, qui peut remplacer le produit demandé dans son usage principal ;
+\item le \emph{complément}, qui s'utilise \emph{avec} le produit mais ne le remplace pas ;
+\item le \emph{produit hors sujet}, qui ne répond pas au besoin même s'il partage du vocabulaire.
+\end{itemize}
+
+\section{Trois cas d'usage structurants}
+Le périmètre du projet s'articule autour de trois situations concrètes :
+
+\begin{enumerate}
+\item \textbf{Remplacement d'un produit absent.} La requête vise un produit précis absent des candidats exacts. Le système doit proposer des substituts du même usage et indiquer qu'il ne s'agit pas du produit exact.
+\item \textbf{Refus des accessoires.} La requête vise un appareil ; le catalogue contient surtout des coques, câbles ou consommables. Ces produits sont utiles mais doivent être affichés comme compléments, jamais comme substituts.
+\item \textbf{Détection d'une incompatibilité cachée.} Deux titres sont textuellement très proches, mais un attribut bloque le remplacement (modèle, taille, capacité, tension, connecteur, version). Le système doit écarter ce candidat et justifier le rejet.
+\end{enumerate}
+
+\section{Définition opérationnelle d'un bon substitut}
+Un produit est considéré comme un bon substitut s'il répond à l'usage principal exprimé par la requête et respecte les contraintes explicites de celle-ci. Le partage de mots ne suffit pas. À l'inverse, un produit peut avoir une similarité textuelle élevée avec la requête et ne pas être substituable (par exemple un étui pour ``iphone 13'' lorsqu'on cherche un ``iphone 13'').
+
+% ============================================================================
+% CHAPITRE 2 — PÉRIMÈTRE ET ORGANISATION
+% ============================================================================
+\chapter{Périmètre et organisation du binôme}
+
+\section{Socle individuel obligatoire}
+Chaque étudiant doit être capable de :
+\begin{itemize}
+\item utiliser les relations E/S/C/I pour retrouver des substituts ;
+\item comparer au moins deux approches (similarité textuelle et classification de paires) ;
+\item produire un classement de substituts pour une requête ;
+\item mesurer les performances avec des métriques adaptées ;
+\item expliciter les limites de son approche et les cas difficiles.
+\end{itemize}
+
+Le socle individuel forme un pipeline complet et évalué, même s'il reste simple.
+
+\section{Extension de binôme}
+L'extension réalisée en commun ajoute :
+\begin{itemize}
+\item des règles de compatibilité annotées (capacité, modèle, connecteur, contrainte négative) ;
+\item un classement diversifié des substituts (MMR ou pénalité de redondance) ;
+\item une distinction explicite des compléments dans l'interface de sortie.
+\end{itemize}
+
+\section{Livrables attendus}
+\begin{itemize}
+\item un rapport au format PDF (présent document) ;
+\item le projet complet (code source, notebook et fichiers nécessaires à son exécution) ;
+\item un support de présentation PowerPoint.
+\end{itemize}
+
+\section{Répartition des tâches}
+\begin{itemize}
+\item \textbf{Étudiant A :} ingestion et nettoyage des données, data card, index lexical (BM25), règles de compatibilité.
+\item \textbf{Étudiant B :} recherche dense, classifieur de paires E/S/C/I, classement, évaluation.
+\item \textbf{Binôme :} compatibilité annotée, vérification des cas réels, rapport et présentation.
+\end{itemize}
+
+% ============================================================================
+% CHAPITRE 3 — DONNÉES
+% ============================================================================
+\chapter{Données Amazon ESCI et conditions d'usage}
+
+\section{Source}
+Le corpus de départ est le \emph{Shopping Queries Dataset}, publié par Amazon Science pour améliorer la recherche de produits et utilisé lors de la KDD Cup 2022. Il contient environ 130\,000 requêtes distinctes et 2,6 millions de jugements manuels de paires requête--produit, en anglais, japonais et espagnol. Pour chaque requête, jusqu'à une quarantaine de résultats sont annotés.
+
+La langue de travail retenue est l'anglais (\texttt{product\_locale = us}). Une seule langue est conservée afin de ne pas mélanger des catalogues dont les attributs et les formulations diffèrent. Le groupe de requête, identifié par \code{query\_id}, est l'unité de partition : toutes les paires d'une même requête restent dans la même séparation train/validation/test.
+
+\section{Conditions d'usage et licence}
+La fiche source publie un fichier \code{LICENSE} sous la \textbf{Apache License 2.0} ainsi qu'un fichier \code{NOTICE} (\emph{Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.}). Ces fichiers sont conservés dans le dossier \code{b15/docs/} du dépôt (\code{ESCI\_LICENSE.txt} et \code{ESCI\_NOTICE.txt}).
+
+Conformément aux conditions, le projet :
+\begin{itemize}
+\item conserve l'attribution et la licence Apache-2.0 pour les données empruntées ;
+\item ne redistribue pas le corpus complet des produits (fichier Parquet de plus de 1 Go) dans le dépôt GitHub ;
+\item indique explicitement que les données ESCI doivent être téléchargées depuis la source selon ses conditions.
+\end{itemize}
+
+\section{Champs et labels}
+Les champs attendus sont :
+\begin{itemize}
+\item \code{query}, \code{query\_id}, \code{product\_id} ;
+\item \code{product\_title}, \code{product\_description}, \code{product\_bullet\_point} ;
+\item \code{product\_brand}, \code{product\_color}, \code{esci\_label}, \code{split}.
+\end{itemize}
+
+Les quatre labels définissent la relation requête--produit :
+\begin{table}[ht]
+\centering
+\caption{Définition opérationnelle des labels E/S/C/I.}
+\label{tab:labels}
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Label} & \textbf{Règle retenue} \\
+\midrule
+E -- Exact & Même produit, même modèle, variante réellement demandée. \\
+S -- Substitute & Répond au même usage principal et peut remplacer le produit, sans être identique. \\
+C -- Complement & S'utilise avec le produit demandé. Ne le remplace pas. \\
+I -- Irrelevant & Ne répond pas au besoin, même si le vocabulaire se recoupe. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cinq règles de décision encadrent les cas limites :
+\begin{enumerate}
+\item Un substitut remplace le produit dans son usage principal. Le partage de mots ne suffit pas.
+\item Un complément n'est jamais classé substitut, même si sa similarité textuelle est élevée.
+\item Une différence de modèle, de taille, de capacité, de tension, de connecteur ou de version peut rendre le produit non substituable.
+\item Une différence de marque ou de coloris n'est pas automatiquement éliminatoire ; elle dépend de la requête.
+\item Si un attribut critique est absent du texte, le système le signale. Il n'invente pas une compatibilité.
+\end{enumerate}
+
+\section{Data card}
+\begin{sloppypar}
+\begin{itemize}
+\item Source : Amazon Shopping Queries Dataset / ESCI, \\ \url{https://github.com/amazon-science/esci-data}
+\item Licence : Apache License 2.0 ; notice Amazon (fichiers \code{ESCI\_LICENSE.txt} et \code{ESCI\_NOTICE.txt})
+\item Langue : anglais (\texttt{product\_locale = us})
+\item Groupe de requêtes : \texttt{small\_version = 1} ; échantillon aléatoire de 3\,000 \texttt{query\_id} train et 800 test (graine 42)
+\item Contrôle sur le fichier original d'exemples : 601\,354 paires US, 29\,844 \texttt{query\_id} ; train 419\,653 paires / 20\,888 requêtes ; test 181\,701 paires / 8\,956 requêtes
+\item Effectifs E/S/C/I observés dans l'ensemble US \code{small\_version=1} : E 261\,527 ; S 211\,191 ; C 27\,189 ; I 101\,447
+\item Séparation après \code{load\_esci} et \code{split\_data} : train 47\,666 paires (2\,400 requêtes), validation 11\,847 paires (600 requêtes), test 16\,442 paires (800 requêtes)
+\item Limites : une seule langue ; candidats limités aux produits jugés ; descriptions parfois vides ; règles basées sur des mots-clés anglais
+\end{itemize}
+\end{sloppypar}
+
+\section{Cinq exemples réels inspectés}
+Le tableau ci-dessous présente cinq paires réellement extraites de l'échantillon ESCI (graine 42), avec leurs identifiants, labels officiels et justifications. Deux cas sont difficiles car ils présentent un recouvrement lexical maximal (1,0) avec une relation C ou I.
+
+\begin{table}[ht]
+\centering
+\caption{Cinq exemples réels ESCI extraits de l'échantillon (graine 42).}
+\label{tab:exemples-reels}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+\textbf{query\_id} & \textbf{product\_id} & \textbf{Requête} & \textbf{Candidat réel} & \textbf{ESCI} & \textbf{Analyse} \\
+\midrule
+71114 & 002867698X & \texttt{movie dvd} & VideoHound's Golden Movie Retriever 2021: The Complete Guide to Movies on VHS, DVD, and Hi-Def Formats & E & Exact selon l'annotation \\
+103499 & 0060580860 & \texttt{toad} & The Frog and Toad Collection Box Set: Includes 3 Favorite Frog and Toad Stories! (I Can Read Level 2) & S & Substitut annoté \\
+18269 & 0399580107 & \texttt{bong} & Bong Appétit: Mastering the Art of Cooking with Weed [A Cookbook] & C & \textbf{Difficile :} fort recouvrement lexical (1,0), mais complément \\
+112694 & 0520242637 & \texttt{women without men} & Women with Mustaches and Men without Beards: Gender and Sexual Anxieties of Iranian Modernity & I & \textbf{Difficile :} recouvrement lexical (1,0), mais non pertinent \\
+56122 & 0300171293 & \texttt{john cage silence} & No Such Thing as Silence: John Cage's 4'33'' (Icons of America) & S & Substitut annoté \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les labels sont les annotations officielles, non les prédictions du système. \code{demo\_data.csv} reste un fichier fabriqué, utilisé uniquement pour les tests logiciels.
+
+\section{Limites des données}
+\begin{itemize}
+\item Aucun stock, prix ni disponibilité réels n'est fourni ;
+\item Les descriptions produits peuvent être vides ou bruitées ;
+\item Seuls les produits jugés sont disponibles comme candidats ;
+\item Une seule langue est conservée ;
+\item Le fichier produits complet fait plus de 1 Go et n'est pas redistribué.
+\end{itemize}
+
+% ============================================================================
+% CHAPITRE 4 — PRÉTRAITEMENT
+% ============================================================================
+\chapter{Prétraitement et exploration}
+
+\section{Nettoyage de texte}
+Le prétraitement est appliqué de manière identique aux requêtes et aux titres produits :
+\begin{enumerate}
+\item décodage des entités HTML (\code{\&lt;b\&gt;} $\rightarrow$ \code{<b>}) ;
+\item suppression des balises HTML restantes ;
+\item normalisation Unicode NFKC et passage en minuscules ;
+\item remplacement des emojis, symboles et ponctuation non alphanumérique par des espaces ;
+\item compactage des espaces multiples.
+\end{enumerate}
+
+Les nombres et unités (ex. \code{64gb}, \code{16inch}, \code{45W}) sont conservés, car ils peuvent exprimer une contrainte de compatibilité critique.
+
+\section{Deux variantes comparées}
+Deux variantes de représentation textuelle sont comparées sur les mêmes exemples :
+\begin{itemize}
+\item \code{title} : uniquement le titre nettoyé ;
+\item \code{title\_desc} : titre concaténé à la description tronquée à 1 000 caractères.
+\end{itemize}
+
+\section{Exemple avant / après}
+L'entrée brute \code{<b>SanDisk</b> Ultra 64GB [étoile] USB} devient après nettoyage \code{sandisk ultra 64gb usb}. Le nettoyage retire le balisage HTML et l'émoji, mais préserve la capacité \code{64gb} et le type \code{usb}.
+
+\section{Reproductibilité}
+Le prétraitement est implémenté dans \code{src/preprocess.py} avec des fonctions pures et déterministes. La graine aléatoire est fixée à 42 pour le sous-échantillonnage et la séparation par \texttt{query\_id}.
+
+% ============================================================================
+% CHAPITRE 5 — ARCHITECTURE
+% ============================================================================
+\chapter{Architecture et pipeline}
+
+\section{Vue d'ensemble}
+Le pipeline de projet suit les étapes suivantes :
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  node distance=0.45cm,
+  every node/.style={align=center, font=\small,
+    draw=emsibleu!60, fill=emsibleu!8, rounded corners=2pt,
+    minimum width=10.5cm, minimum height=0.75cm, inner sep=4pt},
+  fleche/.style={-{Stealth[length=2.5mm]}, thick, emsibleu}
+]
+\node (req) {Requête utilisateur};
+\node (clean) [below=of req] {Nettoyage / normalisation};
+\node (cand) [below=of clean] {Génération de candidats : BM25 et/ou recherche dense};
+\node (feat) [below=of cand] {Features de paire requête--produit};
+\node (clf) [below=of feat] {Classification E/S/C/I (régression logistique)};
+\node (rules) [below=of clf] {Règles de compatibilité annotées (R1, R2, R3)};
+\node (filt) [below=of rules] {Filtrage des compléments et des incompatibles};
+\node (mmr) [below=of filt] {Classement diversifié (MMR)};
+\node (out) [below=of mmr] {Sortie top-$k$ : score $p_S$ et justification courte};
+
+\draw[fleche] (req) -- (clean);
+\draw[fleche] (clean) -- (cand);
+\draw[fleche] (cand) -- (feat);
+\draw[fleche] (feat) -- (clf);
+\draw[fleche] (clf) -- (rules);
+\draw[fleche] (rules) -- (filt);
+\draw[fleche] (filt) -- (mmr);
+\draw[fleche] (mmr) -- (out);
+\end{tikzpicture}
+\caption{Pipeline de sélection de produits substituables.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Génération de candidats}
+Deux stratégies sont mises en œuvre dans \code{src/retrieval.py} :
+\begin{itemize}
+\item \textbf{BM25} : score lexical basé sur les fréquences de termes et la fréquence inverse de document ;
+\item \textbf{Dense} : embeddings de phrases. Le backend \code{lsa} (TF-IDF + SVD) est utilisé pour les démonstrations locales sans connexion ; le backend \code{st} (Sentence Transformers, \code{all-MiniLM-L6-v2}) est prévu pour le projet final.
+\end{itemize}
+
+\section{Classification de paires E/S/C/I}
+Le classifieur (\code{src/model.py}) est une régression logistique avec mise à l'échelle des features et classes pondérées (\code{class\_weight="balanced"}). Les features incluent le score BM25, la similarité dense, le recouvrement lexical requête/titre, et les drapeaux issus des règles de compatibilité (accessoire, mesure, exclusion).
+
+Les règles priment sur le classifieur : si une règle de compatibilité se déclenche, son verdict remplace la prédiction du modèle.
+
+\section{Règles de compatibilité annotées}
+Trois règles sont implémentées dans \code{src/rules.py} :
+\begin{itemize}
+\item \textbf{R1\_accessoire} : un candidat contenant un terme accessoire (\code{case}, \code{charger}, \code{cable}, \code{pad}, \dots) absent de la requête, introduit par \code{for}/\code{compatible}/\code{fits}, est classé C (complément).
+\item \textbf{R2\_mesure} : si requête et titre portent une même unité de mesure mais des valeurs différentes (ex. \code{64gb} vs \code{16gb}), le produit est classé I (incompatible).
+\item \textbf{R3\_exclusion} : si la requête exclut un attribut (\code{without bluetooth}) et que le titre le contient, le produit est classé I.
+\end{itemize}
+
+\section{Filtrage et classement}
+Les produits prédits C ou I sont exclus du classement des substituts. Les substituts restants sont classés par MMR (Maximal Marginal Relevance) avec paramètre \code{lam} (pertinence vs diversité), puis les top-$k$ sont retournés avec score $p_S$ et justification courte.
+
+% ============================================================================
+% CHAPITRE 6 — ÉVALUATION
+% ============================================================================
+\chapter{Protocole d'évaluation}
+
+\section{Séparation des données}
+La séparation est faite par \texttt{query\_id} pour éviter toute fuite : les produits d'une même requête restent dans une seule partition. La validation est tirée du train (20\,\% des requêtes, graine 42) ; le test officiel reste intact.
+
+\section{Métriques}
+Pour chaque requête du jeu d'évaluation, le système retourne un top-$k$. On calcule :
+\begin{itemize}
+\item \textbf{P@$k$} : proportion de substituts (S) dans le top-$k$ ;
+\item \textbf{R@$k$} : proportion des vrais substituts retrouvés dans le top-$k$ ;
+\item \textbf{Couverture} : proportion de requêtes pour lesquelles $k$ substituts sont proposés ;
+\item \textbf{Taux C} : proportion de compléments dans le top-$k$ (faux positifs à éviter) ;
+\item \textbf{Taux I} : proportion de produits hors sujet dans le top-$k$ ;
+\item \textbf{Macro-F1} : performance du classifieur de paires sur les quatre labels E/S/C/I.
+\end{itemize}
+
+\section{Protocole variant / test}
+La variante (title ou title\_desc) et le paramètre $k$ sont choisis sur la validation. Le test officiel est exécuté \textbf{une seule fois} avec la variante retenue, sans ajustement ultérieur sur le test.
+
+% ============================================================================
+% CHAPITRE 7 — RÉSULTATS
+% ============================================================================
+\chapter{Résultats expérimentaux}
+
+\section{Résultats de validation}
+Le tableau ci-dessous résume les performances sur les 11\,847 paires de validation (600 \texttt{query\_id}).
+
+\begin{table}[ht]
+\centering
+\caption{Résultats de validation ESCI (variantes title et title\_desc, $k=3$).}
+\label{tab:validation}
+\small
+\begin{tabularx}{\textwidth}{@{}l l Y Y Y Y Y@{}}
+\toprule
+Variante & Système & P@3 & R@3 & Couverture & Taux C & Taux I \\
+\midrule
+title & BM25 & 0,253 & 0,131 & 1,000 & 0,052 & 0,122 \\
+title & Dense LSA & 0,321 & 0,168 & 1,000 & 0,040 & 0,151 \\
+title & Binôme & 0,206 & 0,091 & 0,467 & 0,050 & 0,185 \\
+title\_desc & BM25 & 0,250 & 0,128 & 1,000 & 0,049 & 0,127 \\
+title\_desc & Dense LSA & 0,331 & 0,180 & 1,000 & 0,037 & 0,144 \\
+title\_desc & Binôme & 0,229 & 0,108 & 0,517 & 0,044 & 0,175 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Interprétation : le dense LSA avec la variante \code{title\_desc} obtient le meilleur P@3 (0,331) et R@3 (0,180). Le classifieur filtré (binôme) couvre environ la moitié des requêtes et ne dépasse pas le dense sur le top-3.
+
+\section{Résultats du test officiel}
+La variante \code{title\_desc} a été sélectionnée sur validation. Le test officiel a été exécuté une seule fois sur les 16\,442 paires de 800 \texttt{query\_id} officiels.
+
+\begin{table}[ht]
+\centering
+\caption{Résultats du test officiel ESCI (variante title\_desc, $k=3$).}
+\label{tab:test}
+\small
+\begin{tabularx}{\textwidth}{@{}l Y Y Y Y Y@{}}
+\toprule
+Système & P@3 & R@3 & Couverture & Taux C & Taux I \\
+\midrule
+BM25 & 0,260 & 0,129 & 1,000 & 0,051 & 0,116 \\
+Dense LSA & 0,349 & 0,168 & 1,000 & 0,037 & 0,135 \\
+Binôme (classifieur filtré) & 0,228 & 0,098 & 0,512 & 0,044 & 0,141 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le dense LSA title\_desc obtient P@3 = 0,349 et R@3 = 0,168. Le binôme a un taux de compléments à tort (0,044) inférieur à BM25 (0,051) mais supérieur au dense (0,037), et ne réduit pas le taux de hors sujet (0,141 contre 0,135). La classification de paires n'améliore donc pas le classement dense dans cette expérience.
+
+\section{Métriques de classification (test)}
+Le classifieur de paires sur le test officiel donne :
+
+\begin{table}[ht]
+\centering
+\caption{Métriques de classification E/S/C/I sur le test officiel (title\_desc).}
+\label{tab:classif-test}
+\small
+\begin{tabularx}{\textwidth}{@{}l Y Y Y Y@{}}
+\toprule
+Label & Précision & Rappel & F1 & Support \\
+\midrule
+E & 0,57 & 0,33 & 0,42 & 7\,293 \\
+S & 0,45 & 0,21 & 0,29 & 5\,625 \\
+C & 0,08 & 0,42 & 0,14 & 745 \\
+I & 0,29 & 0,60 & 0,39 & 2\,779 \\
+\midrule
+Macro-avg & 0,35 & 0,39 & 0,31 & 16\,442 \\
+Weighted-avg & 0,46 & 0,34 & 0,36 & 16\,442 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le label S (substitut) est le plus difficile à prédire (F1 = 0,29), ce qui confirme la difficulté de la tâche de sélection de substituts.
+
+\section{Matrice de confusion (test)}
+\begin{table}[ht]
+\centering
+\caption{Matrice de confusion du classifieur de paires sur le test officiel (title\_desc).}
+\label{tab:confusion-test}
+\small
+\begin{tabularx}{\textwidth}{@{}l Y Y Y Y@{}}
+\toprule
+Réel \textbackslash Prédit & E & S & C & I \\
+\midrule
+E & 2\,427 & 1\,025 & 1\,880 & 1\,961 \\
+S & 1\,353 & 1\,207 & 1\,140 & 1\,925 \\
+C & 150 & 88 & 314 & 193 \\
+I & 317 & 333 & 465 & 1\,664 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+On observe que de nombreux produits E sont prédits I (1\,961) et que le label C est sous-prédit (314 sur 745 réels). Ces erreurs alimentent l'analyse des cas difficiles.
+
+\section{Analyse comparative}
+\begin{itemize}
+\item Le dense LSA surpasse BM25 sur P@3 et R@3, confirmant l'intérêt de la représentation dense pour les reformulations.
+\item Le binôme (classifieur + règles + MMR) réduit légèrement les compléments à tort mais perd du rappel et de la couverture : c'est un compromis, pas une amélioration générale.
+\item Le taux de produits hors sujet (I) reste élevé (~0,14 à 0,15) pour tous les systèmes, signalant que la similarité textuelle seule ne suffit pas à écarter les faux positifs lexicaux.
+\end{itemize}
+
+% ============================================================================
+% CHAPITRE 8 — EXTENSION BINÔME
+% ============================================================================
+\chapter{Extension de binôme}
+
+\section{Règles de compatibilité annotées}
+Les règles R1 (accessoire), R2 (mesure) et R3 (exclusion) sont documentées dans \code{src/rules.py} avec un nom, une raison et un exemple. Elles sont appliquées avant le classifieur et priment sur sa prédiction.
+
+\section{Classement diversifié}
+Le classement final utilise MMR (\code{src/rank.py}) avec paramètre \code{lam} :
+\begin{itemize}
+\item \code{lam = 1} : pertinence seule ;
+\item \code{lam < 1} : pénalité de redondance textuelle entre les substituts proposés.
+\end{itemize}
+
+\section{Distinction explicite des compléments}
+Les produits prédits C sont affichés séparément dans la sortie (\code{demo.py}) avec la mention ``Compléments (pas des substituts)'', afin d'éviter toute confusion utilisateur.
+
+% ============================================================================
+% CHAPITRE 9 — CAS DIFFICILES
+% ============================================================================
+\chapter{Cas difficiles et incompatibilités implicites}
+
+\section{Cas difficiles réels}
+Deux des cinq exemples réels (tableau~\ref{tab:exemples-reels}) illustrent les limites de la similarité textuelle :
+
+\begin{itemize}
+\item \texttt{query\_id = 18269}, requête \texttt{bong}, produit \textit{Bong Appétit: Mastering the Art of Cooking with Weed}. Recouvrement lexical 1,0, mais label C (complément : livre de cuisine, pas substitut).
+\item \texttt{query\_id = 112694}, requête \texttt{women without men}, produit \textit{Women with Mustaches and Men without Beards}. Recouvrement lexical 1,0, mais label I (non pertinent malgré les mots communs).
+\end{itemize}
+
+\section{Ce que la similarité textuelle ne détecte pas}
+\begin{itemize}
+\item Capacité ou dimension différente (64 GB vs 16 GB) ;
+\item Modèle d'appareil ou connecteur non compatible ;
+\item Contrainte négative explicite (sans Bluetooth, filaire vs sans fil) ;
+\item Information absente du texte (compatibilité physique non vérifiable).
+\end{itemize}
+
+\section{Politique de refus}
+Lorsque un attribut critique est absent du texte candidat, le système ne doit pas inventer une compatibilité. Il signale l'absence d'information et préfère écarter le candidat plutôt que de proposer un substitut incertain.
+
+% ============================================================================
+% CHAPITRE 10 — LIMITES
+% ============================================================================
+\chapter{Limites et risques}
+
+\begin{itemize}
+\item \textbf{Backend LSA :} les mesures réelles présentées utilisent le backend LSA (TF-IDF + SVD) pour des raisons de disponibilité locale. Le backend Sentence Transformers est prévu mais n'a pas été exécuté sur les vraies données dans cette séance.
+\item \textbf{Données de démo :} le jeu \code{demo\_data.csv} est synthétique et ne constitue pas une validation scientifique sur ESCI.
+\item \textbf{Règles par mots-clés :} fragiles face aux formulations variées et aux langues autres que l'anglais.
+\item \textbf{Pas de stock réel :} aucune contrainte de disponibilité ou de prix n'est prise en compte.
+\item \textbf{Test unique :} le test officiel est exécuté une seule fois ; aucun réajustement n'est permis a posteriori.
+\end{itemize}
+
+% ============================================================================
+% CHAPITRE 11 — CONCLUSION
+% ============================================================================
+\chapter{Conclusion et travaux futurs}
+
+Le projet a permis de construire un pipeline complet de sélection de produits substituables à partir d'Amazon ESCI, de le comparer (similarité lexicale vs dense vs classification de paires) et de l'évaluer avec des métriques adaptées (P@3, R@3, taux de compléments à tort, couverture).
+
+Le dense LSA avec la variante \code{title\_desc} obtient les meilleurs résultats sur le test officiel (P@3 = 0,349, R@3 = 0,168). Le classifieur de paires reste perfectible sur le label S (F1 = 0,29), ce qui confirme la difficulté de distinguer substituts, compléments et hors sujet.
+
+Les travaux futurs consisteront à :
+\begin{itemize}
+\item passer au backend Sentence Transformers pour les embeddings denses ;
+\item enrichir les règles de compatibilité avec des attributs produits (marque, modèle, connecteur) ;
+\item développer une interface de démonstration avec justification lisible par substitut ;
+\item analyser finement les erreurs résiduelles (fichiers \code{erreurs\_title\_desc.csv}).
+\end{itemize}
+
+% ============================================================================
+% ANNEXES
+% ============================================================================
+\appendix
+
+\chapter{Cinq exemples réels ESCI (extrait complet)}
+\label{annexe:exemples}
+Le fichier \code{b15/docs/exemples\_esci.csv} contient les cinq paires réelles avec leurs \texttt{query\_id}, \texttt{product\_id}, requête, titre candidat, label ESCI officiel et niveau de difficulté. Ce fichier a été généré par \code{tools/extract\_examples.py}.
+
+\chapter{Organisation du binôme et commandes de reproduction}
+\label{annexe:organisation}
+\begin{itemize}
+\item Étudiant A : ingestion, prétraitement, BM25, règles de compatibilité.
+\item Étudiant B : recherche dense, classifieur E/S/C/I, classement, évaluation.
+\item Binôme : compatibilité annotée, vérification des cas réels, rapport et présentation.
+\end{itemize}
+
+Commandes de reproduction (depuis \code{b15/}) :
+\begin{verbatim}
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pytest -q
+python run.py --demo --backend lsa
+\end{verbatim}
+
+Pour le corpus réel :
+{\small
+\begin{verbatim}
+git lfs install
+git clone https://github.com/amazon-science/esci-data.git
+git -C esci-data lfs pull
+$D = esci-data/shopping_queries_dataset
+python run.py --data $D --variant title_desc --backend lsa
+python tools/extract_examples.py --data $D
+python run.py --data $D --variant title_desc --backend lsa --test
+\end{verbatim}
+}
+
+Les fichiers de données ESCI ne sont pas inclus dans le dépôt ; leur téléchargement respecte les conditions de la source (Apache-2.0 et NOTICE).
+
+% ============================================================================
+% BIBLIOGRAPHIE
+% ============================================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Bibliographie}
+
+\bibitem{reddy2022shopping}
+Chandan K. Reddy, Lluís Màrquez, Fran Valero, Nikhil Rao, Hugo Zaragoza,
+Sambaran Bandyopadhyay, Arnab Biswas, Anlu Xing, Karthik Subbian.
+\textit{Shopping Queries Dataset: A Large-Scale ESCI Benchmark for Improving
+Product Search}. arXiv:2206.06588, 2022.
+
+\bibitem{esci2022data}
+Amazon Science. \textit{ESCI Data}. GitHub repository.
+\url{https://github.com/amazon-science/esci-data}
+
+\bibitem{robertson2009probabilistic}
+Stephen Robertson, Hugo Zaragoza. \textit{The Probabilistic Relevance
+Framework: BM25 and the Foundations of Information Retrieval}. Foundations and
+Trends in Information Retrieval, 2009.
+
+\bibitem{carbonell1998mmr}
+Jaime Carbonell, Jade Goldstein. \textit{The Use of MMR, Diversity-Based
+Reranking for Reordering Documents and Producing Summaries}. SIGIR, 1998.
+
+\end{thebibliography}
+
+\end{document}
