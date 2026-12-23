@@ -36,7 +36,7 @@ Graine : 42. Sorties dans `results/`. Le mode démo utilise des données fabriqu
 - Étudiant B : recherche dense, classifieur E/S/C/I, classement, évaluation
 - Binôme : compatibilité annotée, vérification des cas réels, rapport et présentation
 
-Livrables présents : notebook `notebooks/exploration_b15.ipynb`, rapport détaillé `docs/rapport_b15_detaille.pdf` (source LaTeX `docs/rapport_b15_detaille.tex`), rapport PDF `docs/rapport_b15.pdf`, présentation finale simplifiée `docs/presentation_b15.pdf` (8 diapositives) et version PowerPoint détaillée `docs/presentation_b15.pptx`.
+Livrables présents : notebook `notebooks/exploration_b15.ipynb`, rapport détaillé `docs/rapport_b15_detaille.pdf` (source LaTeX `docs/rapport_b15_detaille.tex`), rapport PDF `docs/rapport_b15.pdf`, présentation finale simplifiée `docs/presentation_b15.pdf` (10 diapositives : sommaire, problématique et objectifs inclus) et version PowerPoint détaillée `docs/presentation_b15.pptx`.
 Les cinq exemples réels, les résultats de validation et la matrice de confusion sont dans `docs/` ; les métriques de test sont ajoutées après l'exécution unique décrite plus haut.
 
 Pour regénérer le PDF et les slides :
