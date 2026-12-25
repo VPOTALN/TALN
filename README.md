@@ -6,8 +6,9 @@ Le dossier `b15/` ci-dessous est la version de référence maintenue ; `B15_proj
 ## Livrables
 
 - Code, tests, notebook et documentation : [`b15/`](b15/README.md)
-- Rapport PDF : [`b15/docs/rapport_b15.pdf`](b15/docs/rapport_b15.pdf)
-- Présentation : [`b15/docs/presentation_b15.pptx`](b15/docs/presentation_b15.pptx)
+- Rapport détaillé : [`b15/docs/rapport_b15_detaille.pdf`](b15/docs/rapport_b15_detaille.pdf)
+- Présentation finale : [`b15/docs/presentation_b15.pdf`](b15/docs/presentation_b15.pdf)
+- Démonstrateur HTML hors ligne : [`b15/demo/index.html`](b15/demo/index.html)
 
 ## Démarrage rapide
 

@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Démonstrateur B15 : sélection de produits substituables à partir d'Amazon ESCI.">
+<title>B15 · Démonstrateur — Sélection de produits substituables</title>
+<style>
+  :root{
+    --navy:#0b3a5b;
+    --navy-deep:#082c46;
+    --navy-soft:#0f4d73;
+    --ink:#17212b;
+    --muted:#5d6d7b;
+    --line:#dce6ee;
+    --bg:#f4f7fb;
+    --surface:#ffffff;
+    --orange:#e98a2f;
+    --gold:#ffd08a;
+    --green:#0a7b6c;
+    --green-soft:#e7f6f2;
+    --amber:#8a560a;
+    --red:#a5352c;
+    --radius:18px;
+    --shadow:0 18px 48px rgba(11,58,91,.10);
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:86px}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  img,svg{max-width:100%}
+  a{color:inherit}
+  button{font:inherit}
+  .wrap{width:min(1160px,calc(100% - 40px));margin-inline:auto}
+
+  .skip-link{
+    position:absolute;left:12px;top:-60px;z-index:100;
+    background:var(--gold);color:var(--navy-deep);padding:10px 14px;border-radius:10px;
+    font-weight:750;text-decoration:none;transition:top .2s;
+  }
+  .skip-link:focus{top:12px}
+
+  /* ---------- Header ---------- */
+  .site-header{
+    position:sticky;top:0;z-index:60;
+    background:rgba(244,247,251,.9);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(11,58,91,.1);
+  }
+  .header-inner{
+    display:flex;align-items:center;justify-content:space-between;gap:20px;
+    min-height:68px;
+  }
+  .brand{
+    display:inline-flex;align-items:center;gap:10px;text-decoration:none;
+    font-weight:800;font-size:.9rem;color:var(--navy);white-space:nowrap;
+  }
+  .brand-badge{
+    background:var(--navy);color:#fff;border-radius:10px;padding:6px 9px;
+    font-size:.75rem;letter-spacing:.08em;
+  }
+  .site-nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+  .site-nav a{
+    text-decoration:none;font-size:.86rem;font-weight:650;color:var(--muted);
+    padding:8px 10px;border-radius:8px;transition:background .18s,color .18s;
+  }
+  .site-nav a:hover,.site-nav a:focus-visible{color:var(--navy);background:rgba(11,58,91,.07)}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;overflow:hidden;color:#fff;
+    background:
+      radial-gradient(circle at 84% 12%,rgba(233,138,47,.24),transparent 30%),
+      radial-gradient(circle at 4% 95%,rgba(43,153,186,.2),transparent 36%),
+      linear-gradient(135deg,#07283f 0%,#0b3a5b 54%,#0f4d73 100%);
+    padding:clamp(62px,8vw,96px) 0 72px;
+  }
+  .hero::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:46px 46px;
+    -webkit-mask-image:linear-gradient(to bottom,#000,transparent 92%);
+    mask-image:linear-gradient(to bottom,#000,transparent 92%);
+  }
+  .hero-grid{
+    position:relative;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(340px,.94fr);
+    gap:clamp(32px,5vw,64px);align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:.7rem;font-weight:850;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--navy);background:#fff;border:1px solid rgba(11,58,91,.15);
+    padding:5px 10px;border-radius:999px;
+  }
+  .eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--orange)}
+  .hero .eyebrow{
+    color:var(--gold);border-color:rgba(255,208,138,.35);background:rgba(255,208,138,.08);
+  }
+  .hero h1{
+    font-size:clamp(2.35rem,5vw,4.25rem);
+    line-height:1.02;letter-spacing:-.045em;font-weight:800;
+    margin:18px 0;max-width:13ch;
+  }
+  .hero h1 .accent{color:var(--gold)}
+  .hero-lead{
+    font-size:clamp(1.02rem,1.55vw,1.18rem);
+    line-height:1.6;color:rgba(255,255,255,.82);max-width:58ch;margin:0 0 28px;
+  }
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:34px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    text-decoration:none;border:1px solid transparent;border-radius:12px;
+    padding:12px 18px;font-weight:750;font-size:.94rem;cursor:pointer;
+    transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn:focus-visible,.scenario-btn:focus-visible,summary:focus-visible{
+    outline:3px solid rgba(233,138,47,.55);outline-offset:3px;
+  }
+  .btn-primary{background:var(--gold);color:var(--navy-deep);box-shadow:0 12px 28px rgba(0,0,0,.2)}
+  .btn-primary:hover{background:#ffdda4}
+  .btn-ghost{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.25);color:#fff}
+  .btn-ghost:hover{background:rgba(255,255,255,.12)}
+  .btn-dark{background:var(--navy);color:#fff;width:100%}
+  .btn-dark:hover{background:var(--navy-soft)}
+  .btn:disabled{opacity:.65;cursor:wait;transform:none}
+
+  .hero-stats{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+    padding-top:22px;border-top:1px solid rgba(255,255,255,.14);max-width:540px;
+  }
+  .hero-stat strong{
+    display:block;font-size:clamp(1.35rem,2.1vw,1.8rem);letter-spacing:-.025em;
+    line-height:1.12;margin-bottom:4px;color:#fff;
+  }
+  .hero-stat span{display:block;font-size:.78rem;line-height:1.38;color:rgba(255,255,255,.62)}
+  .hero-team{margin:14px 0 0;font-size:.82rem;color:rgba(255,255,255,.55);letter-spacing:.01em}
+
+  /* Hero mock card */
+  .hero-visual{position:relative}
+  .preview-card{
+    position:relative;z-index:1;background:rgba(255,255,255,.97);color:var(--ink);
+    border-radius:24px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.32);
+  }
+  .preview-top{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    margin-bottom:14px;font-size:.68rem;font-weight:850;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--muted);
+  }
+  .live-dot{display:inline-flex;align-items:center;gap:6px;color:var(--green);letter-spacing:.03em}
+  .live-dot::before{
+    content:"";width:7px;height:7px;border-radius:50%;background:var(--green);
+    box-shadow:0 0 0 4px rgba(10,123,108,.14);
+  }
+  .preview-query{
+    background:#eef4f9;border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;margin-bottom:12px;font-size:.88rem;font-weight:650;color:var(--navy);
+  }
+  .preview-query small{
+    display:block;font-size:.64rem;font-weight:800;text-transform:uppercase;
+    letter-spacing:.1em;color:var(--muted);margin-bottom:3px;
+  }
+  .preview-list{display:grid;gap:8px}
+  .preview-item{
+    display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;
+    border:1px solid #e2eaf1;border-radius:12px;padding:9px 10px;background:#fff;
+  }
+  .preview-item .tag{width:31px;height:31px;border-radius:9px;display:grid;place-items:center;font-size:.76rem;font-weight:850}
+  .preview-item strong{display:block;font-size:.81rem;line-height:1.3}
+  .preview-item span{display:block;font-size:.68rem;color:var(--muted);margin-top:2px}
+  .preview-footer{
+    margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);
+    display:flex;justify-content:space-between;gap:12px;font-size:.73rem;color:var(--muted);
+  }
+  .preview-footer strong{color:var(--navy)}
+  .preview-float{
+    position:absolute;z-index:2;right:-14px;bottom:-24px;
+    background:var(--green);color:#fff;border-radius:16px;padding:12px 14px;
+    box-shadow:0 16px 36px rgba(0,0,0,.24);max-width:205px;font-size:.7rem;line-height:1.42;
+  }
+  .preview-float strong{display:block;font-size:.88rem;margin-bottom:2px}
+
+  /* Tags */
+  .tag{font-weight:850}
+  .tag-e{background:#e8f0fb;color:var(--navy)}
+  .tag-s{background:#dff5f0;color:var(--green)}
+  .tag-c{background:#fff1d6;color:var(--amber)}
+  .tag-i{background:#fde8e5;color:var(--red)}
+  .tag-neutral{background:#eef2f6;color:#6b7c8d}
+
+  /* ---------- Sections ---------- */
+  .section{padding:clamp(58px,7.5vw,84px) 0}
+  .section-head{max-width:760px;margin-bottom:30px}
+  .section h2{
+    font-size:clamp(1.8rem,3.1vw,2.55rem);line-height:1.12;letter-spacing:-.035em;
+    margin:14px 0 12px;color:var(--navy);
+  }
+  .section-lead{font-size:1rem;line-height:1.65;color:var(--muted);margin:0;max-width:68ch}
+
+  /* ---------- Problem ---------- */
+  .problem-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .problem-card{
+    position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);
+    border-radius:18px;padding:22px 22px 20px 26px;box-shadow:0 6px 20px rgba(11,58,91,.035);
+    transition:transform .2s ease,box-shadow .2s ease;
+  }
+  .problem-card:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(11,58,91,.08)}
+  .problem-card::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--card-color)}
+  .problem-card .card-label{
+    display:inline-flex;align-items:center;gap:7px;font-size:.7rem;font-weight:850;
+    text-transform:uppercase;letter-spacing:.1em;color:var(--card-color);margin-bottom:10px;
+  }
+  .problem-card .card-label::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .problem-card h3{margin:0 0 8px;font-size:1.12rem;color:var(--navy);letter-spacing:-.015em}
+  .problem-card p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.6}
+  .problem-card .example{margin-top:12px;padding-top:11px;border-top:1px dashed var(--line);font-size:.79rem;color:var(--muted)}
+  .problem-card .example strong{color:var(--ink)}
+  .objective-bar{
+    margin-top:18px;background:var(--navy);color:rgba(255,255,255,.86);
+    border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:12px;
+    font-size:.92rem;flex-wrap:wrap;
+  }
+  .objective-bar strong{color:var(--gold);white-space:nowrap}
+
+  /* ---------- Pipeline ---------- */
+  .pipeline-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  .step-card{
+    background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;
+    box-shadow:0 6px 18px rgba(11,58,91,.03);display:flex;flex-direction:column;gap:8px;min-height:172px;
+  }
+  .step-num{font-size:.7rem;font-weight:850;letter-spacing:.12em;color:var(--orange)}
+  .step-card h3{margin:0;font-size:.98rem;line-height:1.28;color:var(--navy);letter-spacing:-.01em}
+  .step-card p{margin:0;font-size:.82rem;line-height:1.55;color:var(--muted)}
+  .step-card .step-meta{margin-top:auto;font-size:.72rem;font-weight:700;color:var(--navy);background:#eef4f9;border-radius:7px;padding:4px 7px;align-self:flex-start}
+  .rules-panel{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 6px 18px rgba(11,58,91,.03)}
+  .rules-panel h3{margin:0 0 4px;font-size:1.02rem;color:var(--navy)}
+  .rules-panel > p{margin:0;font-size:.85rem;color:var(--muted)}
+  .rules-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+  .rule{background:#f7fafc;border:1px solid #e3ebf2;border-radius:12px;padding:13px 14px}
+  .rule strong{display:flex;align-items:center;gap:8px;font-size:.86rem;color:var(--navy);margin-bottom:5px}
+  .rule-code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.68rem;
+    background:var(--navy);color:#fff;border-radius:6px;padding:2px 6px;
+  }
+  .rule p{margin:0;font-size:.79rem;line-height:1.5;color:var(--muted)}
+
+  /* ---------- Demo ---------- */
+  .demo-shell{
+    display:grid;grid-template-columns:310px minmax(0,1fr);
+    background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden;
+    box-shadow:0 20px 52px rgba(11,58,91,.11);
+  }
+  .demo-side{
+    background:linear-gradient(180deg,#0b3a5b,#082c46);
+    color:#fff;padding:24px;display:flex;flex-direction:column;gap:18px;min-width:0;
+  }
+  .mini-label{
+    display:block;font-size:.66rem;font-weight:850;letter-spacing:.14em;
+    text-transform:uppercase;color:rgba(255,255,255,.52);
+  }
+  .scenario-list{display:grid;gap:8px}
+  .scenario-btn{
+    width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    text-align:left;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.055);
+    color:rgba(255,255,255,.82);border-radius:11px;padding:10px 12px;cursor:pointer;
+    font-size:.84rem;font-weight:650;transition:background .18s,color .18s,border-color .18s;
+  }
+  .scenario-btn:hover{background:rgba(255,255,255,.11);color:#fff}
+  .scenario-btn[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--navy-deep);font-weight:800}
+  .scenario-btn .scenario-sub{font-size:.66rem;font-weight:650;opacity:.62;white-space:nowrap}
+  .scenario-btn[aria-pressed="true"] .scenario-sub{opacity:.72}
+  .query-box{
+    background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.15);
+    border-radius:13px;padding:12px 13px;
+  }
+  .query-box small{display:block;font-size:.64rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+  .query-box strong{
+    display:block;margin-top:4px;font-size:.93rem;line-height:1.38;color:#fff;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:650;
+    overflow-wrap:anywhere;
+  }
+  .demo-side .hint{margin:0;font-size:.73rem;line-height:1.55;color:rgba(255,255,255,.52)}
+  .demo-main{padding:24px;display:flex;flex-direction:column;gap:17px;min-width:0}
+  .stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .stage-head h3{margin:0;font-size:1.06rem;color:var(--navy);letter-spacing:-.015em}
+  .progress-label{
+    font-size:.73rem;font-weight:750;color:var(--muted);background:#f0f5f9;
+    border-radius:999px;padding:4px 10px;white-space:nowrap;
+  }
+  .stage-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .stage-pill{
+    font-size:.7rem;font-weight:750;line-height:1.3;color:#7b8b99;background:#f5f8fa;
+    border:1px solid #e2eaf1;border-radius:9px;padding:7px 6px;text-align:center;
+    transition:background .2s,color .2s,border-color .2s;
+  }
+  .stage-pill.is-active{background:#eaf4fb;color:var(--navy);border-color:#b9d2e5}
+  .stage-pill.is-done{background:var(--green-soft);color:var(--green);border-color:#b8e2d9}
+
+  .candidate-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .candidate{
+    display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:11px;align-items:center;
+    border:1px solid #e3ebf2;border-radius:12px;padding:9px 11px;background:#fff;
+    transition:background .25s,border-color .25s,opacity .25s;
+  }
+  .candidate .tag{
+    width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
+    font-size:.76rem;align-self:center;
+  }
+  .candidate .cand-title{margin:0;font-size:.86rem;font-weight:650;line-height:1.36;overflow-wrap:anywhere}
+  .candidate .cand-meta{margin:2px 0 0;font-size:.73rem;line-height:1.4;color:var(--muted)}
+  .candidate .cand-status{
+    font-size:.66rem;font-weight:850;text-transform:uppercase;letter-spacing:.055em;
+    color:var(--muted);white-space:nowrap;align-self:center;
+  }
+  .candidate.is-pending{background:#fbfcfd}
+  .candidate.is-pending .cand-title{color:#71808e;font-weight:600}
+  .candidate.is-S{border-color:#bfe4dc;background:#f8fdfb}
+  .candidate.is-C{border-color:#f0d7a6;background:#fffbf3}
+  .candidate.is-I{border-color:#efc9c4;background:#fff9f8}
+  .candidate.is-S .cand-status{color:var(--green)}
+  .candidate.is-C .cand-status{color:var(--amber)}
+  .candidate.is-I .cand-status{color:var(--red)}
+
+  .demo-result{
+    border-top:1px solid #e3ebf2;padding-top:18px;animation:fadeUp .35s ease both;
+  }
+  .demo-result[hidden]{display:none}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .result-kicker{font-size:.66rem;font-weight:850;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin-bottom:4px}
+  .demo-result h3{margin:0 0 10px;font-size:1.12rem;color:var(--navy);letter-spacing:-.015em}
+  .exact-line{
+    font-size:.8rem;line-height:1.45;color:var(--muted);background:#f5f8fa;
+    border:1px dashed #d6e2ec;border-radius:10px;padding:8px 11px;margin-bottom:12px;
+  }
+  .exact-line strong{color:var(--navy)}
+  .sub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .sub-card{
+    background:linear-gradient(180deg,#f9fdfc,#eef9f6);
+    border:1px solid #bfe4dc;border-radius:13px;padding:12px;min-width:0;
+  }
+  .sub-rank{
+    display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;
+    background:var(--green);color:#fff;font-size:.7rem;font-weight:850;margin-bottom:8px;
+  }
+  .sub-card h4{margin:0 0 4px;font-size:.8rem;line-height:1.36;color:#173a36;overflow-wrap:anywhere}
+  .sub-card p{margin:0;font-size:.69rem;line-height:1.4;color:#55756f}
+  .filtered-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .filtered-box{background:#fbfcfd;border:1px solid #e3ebf2;border-radius:11px;padding:10px 12px}
+  .filtered-box h4{margin:0 0 5px;font-size:.67rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .filtered-box ul{margin:0;padding-left:16px;font-size:.75rem;line-height:1.45;color:var(--ink)}
+  .filtered-box li{margin:2px 0}
+  .filtered-box li span{color:var(--muted)}
+  .empty-filtered{color:#8393a0 !important;font-style:italic}
+
+  .demo-note{margin:14px 0 0;font-size:.74rem;line-height:1.55;color:var(--muted)}
+
+  /* ---------- Results ---------- */
+  .results-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+  .result-stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .result-stat strong{display:block;font-size:1.5rem;letter-spacing:-.03em;color:var(--navy);line-height:1.18}
+  .result-stat span{display:block;font-size:.78rem;line-height:1.4;color:var(--muted);margin-top:2px}
+  .results-grid{display:grid;grid-template-columns:1.14fr .86fr;gap:18px;align-items:start}
+  .chart-card,.takeaway-card{
+    border-radius:18px;padding:22px;box-shadow:0 8px 24px rgba(11,58,91,.04);
+  }
+  .chart-card{background:#fff;border:1px solid var(--line)}
+  .chart-card h3{margin:0 0 2px;font-size:1rem;color:var(--navy)}
+  .chart-card .chart-sub{margin:0 0 16px;font-size:.78rem;color:var(--muted)}
+  .chart-group{margin-bottom:18px}
+  .chart-group:last-of-type{margin-bottom:0}
+  .chart-group-title{font-size:.7rem;font-weight:850;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+  .bar-row{display:grid;grid-template-columns:78px minmax(0,1fr) 42px;gap:10px;align-items:center;margin:7px 0;font-size:.78rem}
+  .bar-system{color:var(--ink);font-weight:650;white-space:nowrap}
+  .bar-track{height:12px;border-radius:999px;background:#edf3f7;overflow:hidden}
+  .bar{display:block;height:100%;border-radius:999px;width:var(--w);background:#8fa6b8}
+  .bar.bm25{background:#7f9ab0}
+  .bar.dense{background:var(--green)}
+  .bar.binome{background:#d99a45}
+  .bar-value{text-align:right;font-variant-numeric:tabular-nums;font-weight:750;color:var(--navy)}
+  .chart-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.71rem;color:var(--muted);margin-top:14px;padding-top:12px;border-top:1px solid #e8eef4}
+  .chart-legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend-dot{width:9px;height:9px;border-radius:3px;display:inline-block}
+  .table-wrap{overflow-x:auto;margin-top:14px}
+  table.metrics{width:100%;border-collapse:collapse;font-size:.8rem}
+  table.metrics th{
+    text-align:left;color:var(--muted);font-size:.65rem;text-transform:uppercase;
+    letter-spacing:.08em;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  table.metrics td{padding:9px 6px;border-bottom:1px solid #edf2f6;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.metrics tr:last-child td{border-bottom:none}
+  table.metrics .best{color:var(--green);font-weight:800}
+  .takeaway-card{background:linear-gradient(145deg,#0b3a5b,#0f4d73);color:#fff;border:1px solid rgba(255,255,255,.08)}
+  .takeaway-card h3{color:var(--gold);margin:0 0 10px;font-size:1.02rem}
+  .takeaway-card p{color:rgba(255,255,255,.84);font-size:.9rem;line-height:1.62;margin:0 0 12px}
+  .takeaway-card ul{margin:0;padding-left:18px;color:rgba(255,255,255,.77);font-size:.82rem;line-height:1.7}
+  .takeaway-card strong{color:#fff}
+
+  /* ---------- Limits ---------- */
+  .limits-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .limit-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 16px rgba(11,58,91,.025)}
+  .limit-num{font-size:.68rem;font-weight:850;letter-spacing:.12em;color:var(--orange)}
+  .limit-card h3{margin:8px 0 6px;font-size:.92rem;line-height:1.32;color:var(--navy)}
+  .limit-card p{margin:0;font-size:.8rem;line-height:1.58;color:var(--muted)}
+  .closing{
+    margin-top:18px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--orange);
+    border-radius:14px;padding:17px 20px;font-size:.9rem;line-height:1.65;color:var(--muted);
+  }
+  .closing strong{color:var(--navy)}
+
+  .oral-notes{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 18px}
+  .oral-notes summary{cursor:pointer;padding:14px 0;font-weight:750;color:var(--navy);font-size:.9rem}
+  .oral-notes ol{margin:0 0 16px;padding-left:20px;color:var(--muted);font-size:.84rem;line-height:1.7}
+
+  /* ---------- Footer ---------- */
+  .site-footer{background:var(--navy-deep);color:rgba(255,255,255,.62);padding:26px 0;font-size:.78rem}
+  .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  .site-footer strong{color:#fff}
+  .footer-meta{line-height:1.55}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:980px){
+    .hero-grid{grid-template-columns:1fr}
+    .hero-visual{max-width:600px;margin-top:8px}
+    .preview-float{right:10px}
+    .pipeline-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .step-card{min-height:auto}
+    .demo-shell{grid-template-columns:1fr}
+    .demo-side{padding:20px}
+    .scenario-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .scenario-btn{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px}
+    .demo-side .hint{display:none}
+    .results-grid{grid-template-columns:1fr}
+    .limits-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:760px){
+    .wrap{width:min(100% - 28px,1160px)}
+    .header-inner{flex-wrap:wrap;padding:10px 0;gap:8px}
+    .site-nav{width:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+    .site-nav a{white-space:nowrap;font-size:.8rem;padding:6px 8px}
+    .problem-grid{grid-template-columns:1fr}
+    .rules-grid{grid-template-columns:1fr}
+    .results-top{grid-template-columns:1fr}
+    .limits-grid{grid-template-columns:1fr 1fr}
+    .sub-grid{grid-template-columns:1fr}
+    .filtered-grid{grid-template-columns:1fr}
+    .chart-card,.takeaway-card{padding:18px}
+  }
+  @media (max-width:580px){
+    .hero{padding:48px 0 56px}
+    .hero-stats{grid-template-columns:1fr 1fr}
+    .hero-stat:last-child{grid-column:1/-1}
+    .preview-float{position:static;margin-top:12px;max-width:none;border-radius:12px}
+    .pipeline-grid{grid-template-columns:1fr}
+    .scenario-list{grid-template-columns:1fr}
+    .scenario-btn{flex-direction:row;align-items:center;justify-content:space-between}
+    .stage-track{grid-template-columns:1fr 1fr}
+    .candidate{grid-template-columns:32px minmax(0,1fr)}
+    .candidate .cand-status{grid-column:2;justify-self:start}
+    .limits-grid{grid-template-columns:1fr}
+    .bar-row{grid-template-columns:68px minmax(0,1fr) 40px;gap:8px;font-size:.74rem}
+    .objective-bar{align-items:flex-start;flex-direction:column;gap:4px}
+    .objective-bar strong{white-space:normal}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#demo">Aller à la démonstration</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="B15 — retour en haut">
+      <span class="brand-badge">B15</span>
+      <span>TALN · Groupe 2</span>
+    </a>
+    <nav class="site-nav" aria-label="Navigation principale">
+      <a href="#probleme">Problème</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#demo">Démo</a>
+      <a href="#resultats">Résultats</a>
+      <a href="#limites">Limites</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ================= HERO ================= -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">TALN · Groupe 2 · B15</span>
+        <h1 id="hero-title">Sélection de produits <span class="accent">substituables</span></h1>
+        <p class="hero-lead">
+          Proposer jusqu’à trois substituts pertinents quand aucun produit exact n’est disponible —
+          sans recommander un complément ni un produit hors sujet.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#demo">Essayer la démo</a>
+          <a class="btn btn-ghost" href="#resultats">Voir les résultats</a>
+        </div>
+        <div class="hero-stats" aria-label="Chiffres clés du projet">
+          <div class="hero-stat"><strong>3</strong><span>substituts maximum par requête</span></div>
+          <div class="hero-stat"><strong>16 442</strong><span>paires au test officiel</span></div>
+          <div class="hero-stat"><strong>0,349</strong><span>P@3 du dense LSA</span></div>
+        </div>
+        <p class="hero-team">EL RHAYYATE Taha · HARISS Anas</p>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="preview-card">
+          <div class="preview-top">
+            <span>Recommandation</span>
+            <span class="live-dot">Pipeline B15</span>
+          </div>
+          <div class="preview-query">
+            <small>Requête</small>
+            64gb usb drive
+          </div>
+          <div class="preview-list">
+            <div class="preview-item">
+              <span class="tag tag-s">S</span>
+              <div><strong>SanDisk 64GB Ultra Flair USB 3.0</strong><span>Substitut · même usage</span></div>
+            </div>
+            <div class="preview-item">
+              <span class="tag tag-s">S</span>
+              <div><strong>Samsung BAR Plus 64GB USB 3.1</strong><span>Substitut · même usage</span></div>
+            </div>
+            <div class="preview-item">
+              <span class="tag tag-c">C</span>
+              <div><strong>Case for 64GB USB Flash Drive</strong><span>Écarté · complément</span></div>
+            </div>
+          </div>
+          <div class="preview-footer">
+            <span>Classement : <strong>BM25 + dense LSA</strong></span>
+            <span><strong>Top-3</strong> diversifié</span>
+          </div>
+        </div>
+        <div class="preview-float">
+          <strong>Dense LSA : P@3 0,349</strong>
+          Meilleur score P@3 et R@3 sur le test officiel.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROBLEM ================= -->
+  <section class="section" id="probleme" aria-labelledby="probleme-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Le problème</span>
+        <h2 id="probleme-title">Proche dans le texte ne signifie pas substituable</h2>
+        <p class="section-lead">
+          Amazon ESCI annote la relation entre une requête et un produit. Un bon score de recherche
+          ne garantit pas que le produit rend le même service que celui demandé.
+        </p>
+      </div>
+
+      <div class="problem-grid">
+        <article class="problem-card" style="--card-color:var(--green)">
+          <span class="card-label">Substitut</span>
+          <h3>Même usage</h3>
+          <p>Une autre clé USB de 64 Go remplit le même usage que celle demandée.</p>
+          <p class="example"><strong>Exemple :</strong> une autre marque de clé 64 Go.</p>
+        </article>
+        <article class="problem-card" style="--card-color:#c27a10">
+          <span class="card-label">Complément</span>
+          <h3>S’utilise avec le produit</h3>
+          <p>Un étui protège la clé, mais il ne la remplace pas.</p>
+          <p class="example"><strong>Exemple :</strong> étui, câble, chargeur, support.</p>
+        </article>
+        <article class="problem-card" style="--card-color:var(--red)">
+          <span class="card-label">Incompatible</span>
+          <h3>Ne répond pas au besoin</h3>
+          <p>Une clé de 16 Go ne remplace pas une clé de 64 Go.</p>
+          <p class="example"><strong>Exemple :</strong> capacité différente ou produit hors sujet.</p>
+        </article>
+      </div>
+
+      <div class="objective-bar">
+        <strong>Objectif :</strong>
+        <span>proposer au plus trois substituts compatibles quand aucun produit exact n’est disponible.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PIPELINE ================= -->
+  <section class="section" id="pipeline" aria-labelledby="pipeline-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">La méthode</span>
+        <h2 id="pipeline-title">Un pipeline en cinq étapes</h2>
+        <p class="section-lead">
+          Du texte brut jusqu’au top-3 : générer des candidats, prédire la relation E/S/C/I,
+          appliquer les règles de compatibilité puis diversifier les substituts retenus.
+        </p>
+      </div>
+
+      <div class="pipeline-grid">
+        <article class="step-card">
+          <span class="step-num">01</span>
+          <h3>Nettoyer</h3>
+          <p>Préparer et normaliser la requête et les titres produits.</p>
+          <span class="step-meta">Prétraitement</span>
+        </article>
+        <article class="step-card">
+          <span class="step-num">02</span>
+          <h3>Générer des candidats</h3>
+          <p>Combiner la recherche lexicale BM25 et la recherche dense LSA.</p>
+          <span class="step-meta">BM25 + LSA</span>
+        </article>
+        <article class="step-card">
+          <span class="step-num">03</span>
+          <h3>Classer E/S/C/I</h3>
+          <p>Attribuer une relation à chaque paire requête-produit.</p>
+          <span class="step-meta">Régression logistique</span>
+        </article>
+        <article class="step-card">
+          <span class="step-num">04</span>
+          <h3>Appliquer les règles</h3>
+          <p>Filtrer les candidats selon l’accessoire, la capacité et l’exclusion.</p>
+          <span class="step-meta">R1 · R2 · R3</span>
+        </article>
+        <article class="step-card">
+          <span class="step-num">05</span>
+          <h3>Retourner le top-3</h3>
+          <p>Diversifier les substituts retenus avec MMR.</p>
+          <span class="step-meta">Jusqu’à 3 substituts</span>
+        </article>
+      </div>
+
+      <div class="rules-panel">
+        <h3>Trois règles explicites priment sur le classifieur</h3>
+        <p>Elles rendent les décisions interprétables et bloquent les incompatibilités évidentes.</p>
+        <div class="rules-grid">
+          <div class="rule">
+            <strong><span class="rule-code">R1</span> Accessoire</strong>
+            <p>Un accessoire comme <em>case</em>, <em>cover</em> ou <em>charger</em> est classé complément.</p>
+          </div>
+          <div class="rule">
+            <strong><span class="rule-code">R2</span> Mesure</strong>
+            <p>Une capacité différente, par exemple 16 Go contre 64 Go, rend le produit incompatible.</p>
+          </div>
+          <div class="rule">
+            <strong><span class="rule-code">R3</span> Exclusion</strong>
+            <p>Une requête avec <em>without</em> ou <em>no</em> rejette un titre contenant le terme exclu.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DEMO ================= -->
+  <section class="section" id="demo" aria-labelledby="demo-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Démonstration interactive</span>
+        <h2 id="demo-title">Une requête, des candidats, une recommandation</h2>
+        <p class="section-lead">
+          Choisissez un scénario puis lancez l’analyse : les candidats sont classés en E/S/C/I,
+          les compléments et incompatibles sont écartés, puis le système retourne jusqu’à trois substituts.
+        </p>
+      </div>
+
+      <div class="demo-shell">
+        <aside class="demo-side" aria-label="Paramètres de la démonstration">
+          <div>
+            <span class="mini-label">Scénario</span>
+            <div class="scenario-list" style="margin-top:8px">
+              <button class="scenario-btn" type="button" data-scenario="usb" aria-pressed="true">
+                <span>Clé USB 64 Go</span><span class="scenario-sub">capacité</span>
+              </button>
+              <button class="scenario-btn" type="button" data-scenario="headphones" aria-pressed="false">
+                <span>Casque sans Bluetooth</span><span class="scenario-sub">exclusion</span>
+              </button>
+              <button class="scenario-btn" type="button" data-scenario="bottle" aria-pressed="false">
+                <span>Gourde 32 oz</span><span class="scenario-sub">accessoire</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="query-box">
+            <small>Requête analysée</small>
+            <strong id="demo-query">64gb usb drive</strong>
+          </div>
+
+          <button class="btn btn-primary" id="run-demo" type="button">Lancer l’analyse</button>
+
+          <p class="hint">
+            Démonstration pédagogique simplifiée : les scénarios et scores sont illustratifs et suivent
+            les règles du projet. Les métriques scientifiques sont celles du test officiel, ci-dessous.
+          </p>
+        </aside>
+
+        <div class="demo-main">
+          <div class="stage-head">
+            <h3>Pipeline en direct</h3>
+            <span class="progress-label" id="progress-label" aria-live="polite">Prêt</span>
+          </div>
+
+          <div class="stage-track" aria-hidden="true">
+            <span class="stage-pill">Candidats</span>
+            <span class="stage-pill">Classement E/S/C/I</span>
+            <span class="stage-pill">Règles &amp; filtrage</span>
+            <span class="stage-pill">Top-3 MMR</span>
+          </div>
+
+          <ul class="candidate-list" id="candidate-list" aria-label="Produits candidats"></ul>
+
+          <section class="demo-result" id="demo-result" aria-live="polite" hidden>
+            <div class="result-kicker">Recommandation finale</div>
+            <h3 id="result-title">Jusqu’à trois substituts compatibles</h3>
+            <div class="exact-line" id="exact-line"></div>
+            <div class="sub-grid" id="sub-grid"></div>
+            <div class="filtered-grid">
+              <div class="filtered-box">
+                <h4>Compléments écartés</h4>
+                <ul id="filtered-complements"></ul>
+              </div>
+              <div class="filtered-box">
+                <h4>Incompatibles / hors sujet écartés</h4>
+                <ul id="filtered-rejected"></ul>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <p class="demo-note">
+        À l’oral : une requête sans résultat exact ne veut pas dire « aucun produit utile ».
+        Le pipeline cherche des substituts, mais il doit d’abord écarter les accessoires et les produits incompatibles.
+      </p>
+
+      <details class="oral-notes">
+        <summary>Notes pour l’oral — que dire pendant la démo ?</summary>
+        <ol>
+          <li><strong>Scénario :</strong> « On part d’une requête qui ne renvoie aucun produit exact et de plusieurs produits candidats. »</li>
+          <li><strong>Classement :</strong> « Le système prédit la relation E, S, C ou I pour chaque candidat. »</li>
+          <li><strong>Règles :</strong> « Les règles explicites priment : un accessoire devient C, une capacité différente devient I, un terme exclu devient I. »</li>
+          <li><strong>Top-3 :</strong> « On ne garde que les substituts, puis MMR diversifie le classement pour éviter de proposer trois produits quasi identiques. »</li>
+          <li><strong>Transition :</strong> « Cette démo illustre le fonctionnement ; les résultats mesurés sur le test officiel sont dans la section suivante. »</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= RESULTS ================= -->
+  <section class="section" id="resultats" aria-labelledby="resultats-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Résultats</span>
+        <h2 id="resultats-title">Le dense LSA est le plus précis sur le test officiel</h2>
+        <p class="section-lead">
+          Les variantes et hyperparamètres sont choisis sur la validation. Le test officiel est
+          exécuté une seule fois, sur 16 442 paires et 800 requêtes.
+        </p>
+      </div>
+
+      <div class="results-top">
+        <div class="result-stat"><strong>11 847</strong><span>paires de validation — choisir la variante</span></div>
+        <div class="result-stat"><strong>16 442</strong><span>paires de test officiel — 800 requêtes</span></div>
+        <div class="result-stat"><strong>1 seule fois</strong><span>exécution du test officiel</span></div>
+      </div>
+
+      <div class="results-grid">
+        <div class="chart-card">
+          <h3>P@3 et R@3 par système</h3>
+          <p class="chart-sub">Test officiel, variante <code>title_desc</code>, k = 3.</p>
+
+          <div class="chart-group">
+            <div class="chart-group-title">P@3 — précision dans le top-3</div>
+            <div class="bar-row">
+              <span class="bar-system">BM25</span>
+              <span class="bar-track"><span class="bar bm25" style="--w:65%"></span></span>
+              <span class="bar-value">0,260</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-system">Dense LSA</span>
+              <span class="bar-track"><span class="bar dense" style="--w:87.25%"></span></span>
+              <span class="bar-value">0,349</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-system">Binôme</span>
+              <span class="bar-track"><span class="bar binome" style="--w:57%"></span></span>
+              <span class="bar-value">0,228</span>
+            </div>
+          </div>
+
+          <div class="chart-group">
+            <div class="chart-group-title">R@3 — rappel dans le top-3</div>
+            <div class="bar-row">
+              <span class="bar-system">BM25</span>
+              <span class="bar-track"><span class="bar bm25" style="--w:32.25%"></span></span>
+              <span class="bar-value">0,129</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-system">Dense LSA</span>
+              <span class="bar-track"><span class="bar dense" style="--w:42%"></span></span>
+              <span class="bar-value">0,168</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-system">Binôme</span>
+              <span class="bar-track"><span class="bar binome" style="--w:24.5%"></span></span>
+              <span class="bar-value">0,098</span>
+            </div>
+          </div>
+
+          <div class="chart-legend">
+            <span><i class="legend-dot" style="background:#7f9ab0"></i>BM25</span>
+            <span><i class="legend-dot" style="background:var(--green)"></i>Dense LSA</span>
+            <span><i class="legend-dot" style="background:#d99a45"></i>Binôme</span>
+          </div>
+        </div>
+
+        <div class="takeaway-card">
+          <h3>À retenir</h3>
+          <p>
+            Le classement <strong>dense LSA</strong> obtient le meilleur P@3 et le meilleur R@3.
+          </p>
+          <ul>
+            <li><strong>Couverture du binôme : 51 %</strong> — il filtre davantage mais retourne moins de candidats.</li>
+            <li><strong>Taux de compléments :</strong> 0,037 pour le dense LSA ; 0,044 pour le binôme.</li>
+            <li><strong>Taux de hors sujet :</strong> 0,135 pour le dense LSA ; 0,141 pour le binôme.</li>
+          </ul>
+          <div class="table-wrap">
+            <table class="metrics" aria-label="Métriques complètes du test officiel">
+              <thead>
+                <tr><th>Système</th><th>P@3</th><th>R@3</th><th>Couv.</th><th>C</th><th>I</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>BM25</td><td>0,260</td><td>0,129</td><td>1,000</td><td>0,051</td><td>0,116</td></tr>
+                <tr><td class="best">Dense LSA</td><td class="best">0,349</td><td class="best">0,168</td><td>1,000</td><td class="best">0,037</td><td>0,135</td></tr>
+                <tr><td>Binôme</td><td>0,228</td><td>0,098</td><td>0,512</td><td>0,044</td><td>0,141</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LIMITS ================= -->
+  <section class="section" id="limites" aria-labelledby="limites-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Limites &amp; perspectives</span>
+        <h2 id="limites-title">Un pipeline complet, avec des limites honnêtes</h2>
+        <p class="section-lead">
+          Les résultats sont reproductibles et ouvrent une base claire pour la suite du projet.
+        </p>
+      </div>
+
+      <div class="limits-grid">
+        <article class="limit-card">
+          <span class="limit-num">01</span>
+          <h3>Backend LSA utilisé</h3>
+          <p>Sentence Transformers n’a pas encore été exécuté ; le backend est prévu dans le code.</p>
+        </article>
+        <article class="limit-card">
+          <span class="limit-num">02</span>
+          <h3>Règles par mots-clés</h3>
+          <p>Les règles R1 à R3 sont explicites mais limitées au vocabulaire anglais prévu.</p>
+        </article>
+        <article class="limit-card">
+          <span class="limit-num">03</span>
+          <h3>Pas de stock ni de prix</h3>
+          <p>Le système ne vérifie pas la disponibilité réelle, le prix ou les attributs catalogue.</p>
+        </article>
+        <article class="limit-card">
+          <span class="limit-num">04</span>
+          <h3>Démo sur données fabriquées</h3>
+          <p>Le mode démo vérifie l’exécution du code ; il ne produit aucune mesure scientifique sur ESCI.</p>
+        </article>
+      </div>
+
+      <div class="closing">
+        <strong>Conclusion :</strong> un pipeline complet et évalué sur ESCI. Les perspectives sont de tester
+        Sentence Transformers, d’enrichir les règles de compatibilité et d’analyser plus finement les erreurs.
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div><strong>B15 · Sélection de produits substituables</strong><br>EL RHAYYATE Taha · HARISS Anas</div>
+    <div class="footer-meta">
+      TALN · Groupe 2 · Données Amazon ESCI non redistribuées<br>
+      Licence Apache-2.0 et NOTICE respectés
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  const SCENARIOS = {
+    usb: {
+      query: "64gb usb drive",
+      candidates: [
+        {
+          title: "SanDisk 64GB Ultra Flair USB 3.0 Flash Drive",
+          label: "S", kind: "sub",
+          reason: "Classifieur · 64 Go, même usage",
+          detail: "Classifieur · même usage"
+        },
+        {
+          title: "Samsung BAR Plus 64GB USB 3.1 Flash Drive",
+          label: "S", kind: "sub",
+          reason: "Classifieur · 64 Go, même usage",
+          detail: "Classifieur · même usage"
+        },
+        {
+          title: "Silicon Power 64GB Jewel J80 USB 3.0 Drive",
+          label: "S", kind: "sub",
+          reason: "Classifieur · 64 Go, même usage",
+          detail: "Classifieur · même usage"
+        },
+        {
+          title: "SanDisk 16GB Cruzer Blade USB 2.0 Flash Drive",
+          label: "I", kind: "rej",
+          reason: "R2 · capacité 16 Go ≠ 64 Go",
+          detail: "R2 · capacité 16 Go ≠ 64 Go"
+        },
+        {
+          title: "USB Flash Drive Case for SanDisk, Thumb Drive Holder",
+          label: "C", kind: "comp",
+          reason: "R1 · accessoire (case)",
+          detail: "R1 · accessoire (case)"
+        },
+        {
+          title: "64GB microSDXC Card with Adapter",
+          label: "I", kind: "rej",
+          reason: "Classifieur · format différent",
+          detail: "Classifieur · format différent"
+        }
+      ]
+    },
+
+    headphones: {
+      query: "headphones without bluetooth",
+      candidates: [
+        {
+          title: "Sony MDR-ZX110 Wired On-Ear Headphones",
+          label: "S", kind: "sub",
+          reason: "Classifieur · filaire, même usage",
+          detail: "Classifieur · filaire, même usage"
+        },
+        {
+          title: "Audio-Technica ATH-M20x Professional Wired Headphones",
+          label: "S", kind: "sub",
+          reason: "Classifieur · filaire, même usage",
+          detail: "Classifieur · filaire, même usage"
+        },
+        {
+          title: "Sennheiser HD 280 Pro Wired Headphones",
+          label: "S", kind: "sub",
+          reason: "Classifieur · filaire, même usage",
+          detail: "Classifieur · filaire, même usage"
+        },
+        {
+          title: "JBL Tune 510BT Wireless Bluetooth Headphones",
+          label: "I", kind: "rej",
+          reason: "R3 · bluetooth exclu par la requête",
+          detail: "R3 · bluetooth exclu par la requête"
+        },
+        {
+          title: "Hard Travel Case for Wired Headphones",
+          label: "C", kind: "comp",
+          reason: "R1 · accessoire (case)",
+          detail: "R1 · accessoire (case)"
+        },
+        {
+          title: "Bluetooth Headphones with Microphone",
+          label: "I", kind: "rej",
+          reason: "R3 · bluetooth exclu par la requête",
+          detail: "R3 · bluetooth exclu par la requête"
+        }
+      ]
+    },
+
+    bottle: {
+      query: "32oz water bottle",
+      candidates: [
+        {
+          title: "Nalgene 32oz Wide Mouth Water Bottle",
+          label: "S", kind: "sub",
+          reason: "Classifieur · 32 oz, même usage",
+          detail: "Classifieur · 32 oz, même usage"
+        },
+        {
+          title: "Hydro Flask 32 oz Wide Mouth Water Bottle",
+          label: "S", kind: "sub",
+          reason: "Classifieur · 32 oz, même usage",
+          detail: "Classifieur · 32 oz, même usage"
+        },
+        {
+          title: "Under Armour 32oz Squeeze Water Bottle",
+          label: "S", kind: "sub",
+          reason: "Classifieur · 32 oz, même usage",
+          detail: "Classifieur · 32 oz, même usage"
+        },
+        {
+          title: "16oz Stainless Steel Water Bottle",
+          label: "I", kind: "rej",
+          reason: "R2 · capacité 16 oz ≠ 32 oz",
+          detail: "R2 · capacité 16 oz ≠ 32 oz"
+        },
+        {
+          title: "Bicycle Water Bottle Holder for Bike Frame",
+          label: "C", kind: "comp",
+          reason: "R1 · accessoire (holder)",
+          detail: "R1 · accessoire (holder)"
+        },
+        {
+          title: "12oz Kids Water Bottle",
+          label: "I", kind: "rej",
+          reason: "R2 · capacité 12 oz ≠ 32 oz",
+          detail: "R2 · capacité 12 oz ≠ 32 oz"
+        }
+      ]
+    }
+  };
+
+  const state = { scenario: "usb", timers: [], running: false };
+
+  const els = {
+    buttons: Array.from(document.querySelectorAll(".scenario-btn")),
+    query: document.getElementById("demo-query"),
+    run: document.getElementById("run-demo"),
+    progress: document.getElementById("progress-label"),
+    stagePills: Array.from(document.querySelectorAll(".stage-pill")),
+    candidates: document.getElementById("candidate-list"),
+    result: document.getElementById("demo-result"),
+    resultTitle: document.getElementById("result-title"),
+    exactLine: document.getElementById("exact-line"),
+    subGrid: document.getElementById("sub-grid"),
+    filteredComplements: document.getElementById("filtered-complements"),
+    filteredRejected: document.getElementById("filtered-rejected")
+  };
+
+  function esc(value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  function statusText(candidate) {
+    if (candidate.kind === "sub") return "Retenu";
+    if (candidate.kind === "comp") return "Écarté · C";
+    return "Écarté · I";
+  }
+
+  function candidateMarkup(candidate, mode) {
+    const pending = mode === "pending";
+    const classifying = mode === "classify";
+    const label = pending ? "•" : candidate.label;
+    const tagClass = pending ? "tag-neutral" : "tag-" + candidate.label.toLowerCase();
+    const rowClass = pending ? "is-pending" : "is-" + candidate.label;
+    const meta = pending
+      ? "En attente d’analyse"
+      : classifying
+        ? "Relation prédite : " + candidate.label
+        : candidate.reason;
+    const status = pending ? "—" : classifying ? "Classé " + candidate.label : statusText(candidate);
+
+    return (
+      '<li class="candidate ' + rowClass + '">' +
+        '<span class="tag ' + tagClass + '" aria-hidden="true">' + label + '</span>' +
+        '<div>' +
+          '<p class="cand-title">' + esc(candidate.title) + '</p>' +
+          '<p class="cand-meta">' + esc(meta) + '</p>' +
+        '</div>' +
+        '<span class="cand-status">' + esc(status) + '</span>' +
+      '</li>'
+    );
+  }
+
+  function renderCandidates(scenario, mode) {
+    els.candidates.innerHTML = scenario.candidates.map(function (candidate) {
+      return candidateMarkup(candidate, mode);
+    }).join("");
+  }
+
+  function renderResult(scenario) {
+    const subs = scenario.candidates.filter(function (c) { return c.kind === "sub"; });
+    const complements = scenario.candidates.filter(function (c) { return c.kind === "comp"; });
+    const rejected = scenario.candidates.filter(function (c) { return c.kind === "rej"; });
+
+    els.resultTitle.textContent = subs.length
+      ? subs.length + " substituts retenus pour la requête"
+      : "Aucun substitut retenu";
+
+    els.exactLine.innerHTML = "<strong>Produits exacts :</strong> aucun — le système propose des substituts compatibles.";
+
+    els.subGrid.innerHTML = subs.map(function (candidate, index) {
+      return (
+        '<article class="sub-card">' +
+          '<span class="sub-rank" aria-hidden="true">' + (index + 1) + '</span>' +
+          '<h4>' + esc(candidate.title) + '</h4>' +
+          '<p>' + esc(candidate.detail || candidate.reason) + '</p>' +
+        '</article>'
+      );
+    }).join("");
+
+    els.filteredComplements.innerHTML = complements.length
+      ? complements.map(function (candidate) {
+          return "<li>" + esc(candidate.title) + " <span>— " + esc(candidate.reason) + "</span></li>";
+        }).join("")
+      : '<li class="empty-filtered">Aucun complément détecté dans ce scénario.</li>';
+
+    els.filteredRejected.innerHTML = rejected.length
+      ? rejected.map(function (candidate) {
+          return "<li>" + esc(candidate.title) + " <span>— " + esc(candidate.reason) + "</span></li>";
+        }).join("")
+      : '<li class="empty-filtered">Aucun produit incompatible détecté dans ce scénario.</li>';
+  }
+
+  function setStage(activeIndex, allDone) {
+    els.stagePills.forEach(function (pill, index) {
+      pill.classList.remove("is-active", "is-done");
+      if (allDone || index < activeIndex) {
+        pill.classList.add("is-done");
+      } else if (index === activeIndex) {
+        pill.classList.add("is-active");
+      }
+    });
+  }
+
+  function clearTimers() {
+    state.timers.forEach(function (id) { window.clearTimeout(id); });
+    state.timers = [];
+  }
+
+  function resetScenario(key) {
+    clearTimers();
+    state.running = false;
+    state.scenario = key;
+    clearTimers();
+
+    const scenario = SCENARIOS[key];
+    els.buttons.forEach(function (button) {
+      button.setAttribute("aria-pressed", String(button.dataset.scenario === key));
+    });
+    els.query.textContent = scenario.query;
+    renderCandidates(scenario, "pending");
+    els.result.hidden = true;
+    setStage(-1, false);
+    els.progress.textContent = "Prêt";
+    els.run.disabled = false;
+    els.run.textContent = "Lancer l’analyse";
+  }
+
+  function runDemo() {
+    if (state.running) return;
+    clearTimers();
+    state.running = true;
+
+    const scenario = SCENARIOS[state.scenario];
+    els.result.hidden = true;
+    els.run.disabled = true;
+    els.run.textContent = "Analyse en cours…";
+    els.progress.textContent = "Analyse en cours…";
+    setStage(-1, false);
+    renderCandidates(scenario, "pending");
+
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const delays = reduceMotion ? [0, 0, 0, 0] : [250, 700, 1200, 1700];
+
+    function schedule(fn, delay) {
+      const id = window.setTimeout(fn, delay);
+      state.timers.push(id);
+    }
+
+    schedule(function () {
+      setStage(0, false);
+      els.progress.textContent = "1/4 · Candidats";
+    }, delays[0]);
+
+    schedule(function () {
+      setStage(1, false);
+      els.progress.textContent = "2/4 · Classement E/S/C/I";
+      renderCandidates(scenario, "classify");
+    }, delays[1]);
+
+    schedule(function () {
+      setStage(2, false);
+      els.progress.textContent = "3/4 · Règles & filtrage";
+      renderCandidates(scenario, "full");
+    }, delays[2]);
+
+    schedule(function () {
+      setStage(3, true);
+      els.progress.textContent = "4/4 · Terminé";
+      els.run.disabled = false;
+      els.run.textContent = "Relancer l’analyse";
+      renderResult(scenario);
+      els.result.hidden = false;
+      state.running = false;
+    }, delays[3]);
+  }
+
+  els.buttons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      resetScenario(button.dataset.scenario);
+    });
+  });
+
+  els.run.addEventListener("click", runDemo);
+
+  // Si l'utilisateur quitte la section pendant l'animation, on laisse les timers finir ;
+  // le prochain clic sur un scénario ou sur « Relancer » nettoie les timers en cours.
+  resetScenario("usb");
+})();
+</script>
+</body>
+</html>
